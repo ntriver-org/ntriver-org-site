@@ -5,12 +5,15 @@ slug: /pkeymaster/pkey2009-keys
 
 # Decode PKey2009 Keys
 
-## Overview
+**PKey2009** is the algorithm used for Windows 8, Office 2013, and newer Microsoft product keys. [PKeyMaster](/pkeymaster) decodes these keys in the background alongside `PidGenX.dll` in [Key Checker](key-checker) to extract internal fields like Security and Extra that PidGenX does not show.
 
-- **How to use it?** Instructions can be found [here](/pkeymaster).
-- The Decode PKey2009 option decodes the internal structure of a PKey2009 product key, extracting the Group ID, Serial, Security value, Checksum, Upgrade bit, and Extra bit.
+---
+
+## What are PKey2009 keys?
+
+- PKeyMaster decodes the internal structure of a PKey2009 product key, extracting the Group ID, Serial, Security value, Checksum, Upgrade bit, and Extra bit.
 - Key Checker uses PidGenX.dll to validate a key, but also runs this manual decode in the background because PidGenX.dll does not show the Security and Extra values.
-- This option works for Windows 8 / Office 2013 and later versions (PKey2009 algorithm).
+- This applies to Windows 8 / Office 2013 and later versions (PKey2009 algorithm).
 - PKey2009 keys are easy to identify: they always contain an `N` in the key.
 
 ---

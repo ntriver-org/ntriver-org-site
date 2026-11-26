@@ -5,9 +5,12 @@ slug: /pkeymaster/cid-visual-api
 
 # Confirmation ID (Visual API)
 
-## Overview
+The **Confirmation ID (Visual API)** option in [PKeyMaster](/pkeymaster) lets you get a Confirmation ID (CID) from Microsoft's `VisualSupport` endpoint without login or captcha, using an IID or just a product key. Use it for Windows XP / Office XP and later when a key hits its online activation limit, or as a fallback for [CID Batch API](cid-batch-api).
 
-- **How to use it?** Instructions can be found [here](/pkeymaster).
+---
+
+## What is Confirmation ID (Visual API)?
+
 - The Confirmation ID (Visual API) option retrieves a CID from Microsoft's `VisualSupport` endpoint using an Installation ID (IID).
 - You can get a CID manually at https://visualsupport.microsoft.com/ by signing in with your Microsoft account, but the script lets you get a CID without login or captcha, and even without an IID (just a key). It also supports batch mode checks and CSV export.
 - The script automatically falls back to the CID Visual API method when CID cannot be retrieved from Batch API method.

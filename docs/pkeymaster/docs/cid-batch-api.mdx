@@ -5,9 +5,12 @@ slug: /pkeymaster/cid-batch-api
 
 # Confirmation ID (Batch API)
 
-## Overview
+The **Confirmation ID (Batch API)** option in [PKeyMaster](/pkeymaster) lets you retrieve a Confirmation ID (CID) using an Installation ID (IID) or product key to activate Windows or Office when a key's online activation limit has been reached. It queries Microsoft's `BatchActivation` endpoint first and falls back to the [CID Visual API](cid-visual-api) if needed.
 
-- **How to use it?** Instructions can be found [here](/pkeymaster).
+---
+
+## What is Confirmation ID (Batch API)?
+
 - The Confirmation ID (Batch API) option retrieves a CID from Microsoft's `BatchActivation` endpoint using an Installation ID (IID).
 - If the CID cannot be retrieved via the Batch API, the script automatically falls back to the CID Visual API method.
 - This option works for Windows Vista / Office 2010 and later keys and IIDs.

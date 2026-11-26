@@ -5,12 +5,15 @@ slug: /pkeymaster/pkey980-pkey986-keys
 
 # Decode PKey980 / PKey986 Keys
 
-## Overview
+**PKey980** and **PKey986** are the algorithms used for Pre-Vista Microsoft product keys (Windows 98 to XP, Server 2003, Office 2000 to 2007). [PKeyMaster](/pkeymaster) decodes these keys in the background alongside `PidGenX.dll` in [Key Checker](key-checker) to extract internal fields like Hash, Signature, and Auth that PidGenX does not show.
 
-- **How to use it?** Instructions can be found [here](/pkeymaster).
-- The Decode PKey980 / PKey986 option decodes the internal structure of Pre-Vista product keys (Windows 98 to XP, Office 2000 to 2007, etc.), extracting the Upgrade flag, Channel ID, Sequence, Hash, Signature, and Auth fields.
+---
+
+## What are PKey980 / PKey986 keys?
+
+- PKeyMaster decodes the internal structure of Pre-Vista product keys (Windows 98 to XP, Office 2000 to 2007, etc.), extracting the Upgrade flag, Channel ID, Sequence, Hash, Signature, and Auth fields.
 - Key Checker uses PidGenX.dll to validate a key, but also runs this manual decode in the background because PidGenX.dll does not show all the internal fields like Hash, Signature, and Auth.
-- This option works for both **PKey980** (BINK1998) (Windows 98/2000/XP) and **PKey986** (BINK2002) (Windows Server 2003) algorithms.
+- It covers both **PKey980** (BINK1998) (Windows 98/2000/XP) and **PKey986** (BINK2002) (Windows Server 2003) algorithms.
 - PKey980/986 keys do not contain an `N` in the key and use the standard Base24 alphabet.
 
 ---

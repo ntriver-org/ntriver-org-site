@@ -5,9 +5,12 @@ slug: /pkeymaster/digitalproductid
 
 # DigitalProductId
 
-## Overview
+The **DigitalProductId** (DPID) is a binary blob stored in the Windows Registry (and output by `PidGenX.dll`) that holds product licensing data like the encoded key, Product ID, and edition. [PKeyMaster](/pkeymaster) parses DPID blobs in [Key Checker](key-checker) and [Scan Keys](scan-keys) to view key details and recover keys.
 
-- **How to use it?** Instructions can be found [here](/pkeymaster).
+---
+
+## What is DigitalProductId?
+
 - The DigitalProductId (DPID) is a binary blob stored in the Windows Registry that contains licensing information for an installed product, including the encoded product key, product ID, edition, and hardware binding data.
 - It is typically found under `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion` (and similar registry paths for Office).
 - Parsing the DPID lets you recover the installed product key and inspect other activation-related fields.
