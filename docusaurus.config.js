@@ -112,12 +112,6 @@ const config = {
             label: 'Guides',
           },
           {
-            type: 'docSidebar',
-            sidebarId: 'troubleshootSidebar',
-            position: 'left',
-            label: 'Troubleshoot',
-          },
-          {
             type: 'dropdown',
             label: 'Web Tools',
             position: 'left',
@@ -136,6 +130,8 @@ const config = {
             ],
           },
           { to: '/blog', label: 'Blog', position: 'right' },
+          { to: '/credits', label: 'Credits', position: 'right' },
+          { to: '/contact-us', label: 'Contact Us', position: 'right' },
           {
             href: 'https://github.com/ntriver-org/PKeyMaster',
             position: 'right',
@@ -174,15 +170,23 @@ const config = {
             ],
           },
           {
-            title: 'Support',
+            title: 'Explore',
             items: [
               {
-                label: 'Discord',
-                href: 'https://discord.gg/476fzQ3mV3',
+                label: 'Blog',
+                to: '/blog',
               },
               {
-                label: 'GitHub',
-                href: 'https://github.com/ntriver-org/PKeyMaster',
+                label: 'Credits',
+                to: '/credits',
+              },
+              {
+                label: 'Troubleshoot',
+                to: '/troubleshoot',
+              },
+              {
+                label: 'Contact Us',
+                to: '/contact-us',
               },
             ],
           },

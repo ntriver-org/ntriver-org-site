@@ -387,6 +387,33 @@ table tr:nth-child(even) th {
   text-decoration: none;
 }
 
+.discord-button,
+.discord-button:visited {
+  align-items: center;
+  background-color: #5865f2;
+  border: 1px solid #4752c4;
+  border-radius: 6px;
+  box-sizing: border-box;
+  color: #ffffff;
+  display: inline-flex;
+  font-size: 14px;
+  font-weight: 500;
+  gap: 8px;
+  justify-content: center;
+  line-height: 1.4;
+  padding: 7px 14px;
+  text-decoration: none;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.discord-button:hover,
+.discord-button:focus {
+  background-color: #4752c4;
+  border-color: #3c45a5;
+  color: #ffffff;
+  text-decoration: none;
+}
+
 /* -- Tooltips -- */
 .has-tooltip {
   position: relative;
@@ -482,18 +509,30 @@ table tr:nth-child(even) th {
 
 /* -- Footer compact layout ------------------------------------- */
 .footer {
+  background-color: #eef0f3;
   padding: 20px 24px 16px;
+}
+
+[data-theme='dark'] .footer {
+  background-color: #2b2d31;
 }
 
 .footer .row.footer__links {
   justify-content: center;
-  gap: 96px;
+  gap: 24px 64px;
 }
 
 .footer .row.footer__links .col.footer__col {
   flex: 0 0 auto;
   width: auto;
   padding: 0;
+  text-align: center;
+}
+
+@media (min-width: 600px) {
+  .footer .row.footer__links .col.footer__col {
+    min-width: 200px;
+  }
 }
 
 .footer .footer__bottom {
