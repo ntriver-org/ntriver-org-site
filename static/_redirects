@@ -1,1 +1,3 @@
-/drive/*  /drive?:splat  302
+/dotnet-framework-downloads     /guides/dotnet-framework-downloads     301
+/windows-powershell-downloads   /guides/windows-powershell-downloads   301
+/drive/*                        /drive?:splat                          302
