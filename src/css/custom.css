@@ -123,7 +123,12 @@ html[data-theme='light'] .theme-code-block {
 }
 
 /* Make navbar items look like the SS64 pill buttons */
-html .navbar .navbar__item.navbar__link {
+html .navbar .navbar__item.navbar__link,
+html .navbar .dropdown > .navbar__link {
+  display: inline-flex;
+  align-items: center;
+  height: 34.75px;
+  box-sizing: border-box;
   background-color: var(--custom-pill-bg);
   border: 1px solid var(--custom-pill-border);
   border-radius: 6px;
@@ -131,37 +136,118 @@ html .navbar .navbar__item.navbar__link {
   padding: 4px 12px;
   color: var(--custom-pill-color);
   font-weight: 500;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  line-height: 24.75px;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+/* Ensure the dropdown wrapper has seamless hover bridging and proper alignment */
+html .navbar .dropdown.navbar__item {
+  display: inline-flex;
+  align-items: flex-start;
+  padding: 0 0 8px 0;
+  margin: 0 0 -8px 0;
+  position: relative;
 }
 
 /* Active navbar item -> solid forest green background, white text */
-html .navbar .navbar__item.navbar__link--active {
+html .navbar .navbar__item.navbar__link--active,
+html .navbar .navbar__item.navbar__link.active,
+html .navbar .dropdown > .navbar__link--active,
+html .navbar .dropdown > .navbar__link.active {
   background-color: var(--custom-pill-active-bg);
   color: var(--custom-pill-active-color);
   border-color: var(--custom-pill-active-border);
 }
 
 /* Hover -> slight green tint */
-html .navbar .navbar__item.navbar__link:not(.navbar__link--active):hover {
+html .navbar .navbar__item.navbar__link:not(.navbar__link--active):not(.active):hover,
+html .navbar .dropdown:hover > .navbar__link:not(.navbar__link--active):not(.active) {
   background-color: var(--custom-pill-hover-bg);
   color: var(--custom-pill-hover-color);
   border-color: var(--custom-pill-hover-border);
 }
 
 /* Click (mousedown) -> full green */
-html .navbar .navbar__item.navbar__link:not(.navbar__link--active):active {
+html .navbar .navbar__item.navbar__link:not(.navbar__link--active):not(.active):active,
+html .navbar .dropdown > .navbar__link:not(.navbar__link--active):not(.active):active {
   background-color: var(--custom-pill-active-bg);
   color: var(--custom-pill-active-color);
   border-color: var(--custom-pill-active-border);
+}
+
+/* Dropdown menu styling matching NTriver SS64 / Ash theme */
+.dropdown__menu {
+  background-color: var(--ifm-navbar-background-color);
+  border: 1px solid #b0b0b0;
+  border-radius: 6px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+  padding: 4px 0;
+  min-width: 170px;
+  top: 100%;
+  margin-top: 0;
+  transform: none;
+}
+
+[data-theme='dark'] .dropdown__menu {
+  border-color: var(--custom-sidebar-border);
+}
+
+.dropdown__link {
+  color: var(--ifm-menu-color);
+  padding: 6px 14px;
+  font-size: 14px;
+  font-weight: 500;
+  display: block;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.dropdown__link:hover {
+  background-color: var(--custom-sidebar-hover-bg);
+  color: var(--custom-sidebar-hover-color);
+  text-decoration: none;
+}
+
+.dropdown__link--active,
+.dropdown__link--active:hover {
+  background-color: var(--custom-sidebar-active-bg);
+  color: var(--custom-sidebar-active-color);
+  font-weight: 600;
+  text-decoration: none;
 }
 
 /* The brand/logo should not look like a pill */
 html .navbar .navbar__brand {
   color: var(--ifm-color-primary);
   font-weight: bold;
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 html .navbar .navbar__brand:hover {
   color: var(--ifm-color-primary-dark);
+}
+
+/* Keep all desktop pill items on one clean row right down to the 996px mobile switchover */
+@media (min-width: 997px) and (max-width: 1140px) {
+  html .navbar .navbar__brand {
+    margin-right: 0.5rem;
+  }
+
+  html .navbar .navbar__item.navbar__link,
+  html .navbar .dropdown > .navbar__link {
+    padding: 4px 8px;
+    margin: 0 2px;
+    font-size: 0.9rem;
+  }
+}
+
+/* Restore Docusaurus mobile hiding (unlayered custom display rules above override @layer infima) */
+@media (max-width: 996px) {
+  html .navbar .navbar__inner .navbar__item,
+  html .navbar .navbar__inner .navbar__item.navbar__link,
+  html .navbar .navbar__inner .dropdown.navbar__item {
+    display: none;
+  }
 }
 
 /* -- Sidebar --------------------------------------------------- */

@@ -117,6 +117,24 @@ const config = {
             position: 'left',
             label: 'Troubleshoot',
           },
+          {
+            type: 'dropdown',
+            label: 'Web Tools',
+            position: 'left',
+            to: '/web-tools',
+            activeBasePath: 'web-tools',
+            items: [
+              {
+                label: 'Overview',
+                to: '/web-tools',
+                exact: true,
+              },
+              {
+                label: 'Get CID',
+                to: '/web-tools/get-cid',
+              },
+            ],
+          },
           { to: '/blog', label: 'Blog', position: 'right' },
           {
             href: 'https://github.com/ntriver-org/PKeyMaster',
@@ -142,8 +160,16 @@ const config = {
                 to: '/pkeymaster',
               },
               {
+                label: 'Download Windows / Office',
+                to: '/download-windows-office',
+              },
+              {
                 label: 'Guides',
                 to: '/guides',
+              },
+              {
+                label: 'Web Tools',
+                to: '/web-tools',
               },
             ],
           },

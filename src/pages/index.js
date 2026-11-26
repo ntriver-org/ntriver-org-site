@@ -13,10 +13,22 @@ const cards = [
     to: '/pkeymaster',
   },
   {
+    title: 'Download Windows / Office',
+    description:
+      'Direct archival links for Windows, Windows Server, and Office ISO and ESD installation media.',
+    to: '/download-windows-office',
+  },
+  {
     title: 'Guides',
     description:
       'In-depth guides for Microsoft products, from modern releases to legacy systems.',
     to: '/guides',
+  },
+  {
+    title: 'Web Tools',
+    description:
+      'Online tools for Windows, Office, and more.',
+    to: '/web-tools',
   },
 ];
 

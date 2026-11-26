@@ -1,0 +1,108 @@
+---
+sidebar_position: 2
+title: Get CID
+description: Generate a Confirmation ID (CID) from an Installation ID for offline Windows and Office activation.
+---
+
+import GetCid from '@site/src/components/GetCid';
+
+# Get CID
+
+Generate a Confirmation ID (CID) from an Installation ID for offline Windows and Office activation.
+
+<GetCid />
+
+---
+
+## When do you need IID and CID?
+
+If you have a valid product key (Retail, OEM, or MAK) for Windows or Office, you can normally use it to activate the product online. However, if the PC is offline, you need to activate by phone instead, which Microsoft now handles through its [web-based activation portal](https://visualsupport.microsoft.com/). During this process, you provide the **Installation ID (IID)** shown on screen (which contains hardware and key details), and in return, you receive a **Confirmation ID (CID)** to complete the activation.
+
+Another reason you might need a CID is that each key has a limited number of online activations. Once that limit is reached and normal online activation stops working, you can still activate the key multiple times using a CID until it is fully blocked.
+
+---
+
+## How to find IID and activate with CID?
+
+**Note:** These steps only work if Windows or Office is not activated and a non-generic key (Retail, OEM, MAK) that supports phone (CID) activation is installed.
+
+### Windows
+1. Press `Win + R`, run `slui 4`, select your country/region, and click **Next**.
+2. Enter the **Installation ID (IID)** shown on screen (or paste with `Ctrl + V`, drag, or select a screenshot of it) into the tool above to get your **Confirmation ID (CID)**.
+3. Click **Enter confirmation ID** in the same window, enter the generated **CID** blocks, and click **Activate Windows**.
+
+### Office
+1. Open any Office app, go to **File** > **Account** (or **Help**), click **Activate Product**, and choose **I want to activate the software by telephone**.
+2. Select your country/region, then enter the **Installation ID (IID)** shown on screen (or paste with `Ctrl + V`, drag, or select a screenshot of it) into the tool above.
+3. Enter the generated **CID** blocks into the confirmation ID fields in the same window and click **Next**.
+
+---
+
+## How does it work?
+
+Check [here](/pkeymaster/cid-visual-api#how-does-it-work).
+
+---
+
+## API Usage
+
+The API is for scripts only, not for browsers on other websites. Send a `PUT` request to `https://ntriver.org/api/get-cid` with a JSON body containing `IID` (50, 54, or 63 digits; hyphens and spaces are stripped automatically). Any other HTTP method returns `405`.
+
+**PowerShell**
+
+```powershell
+irm "https://ntriver.org/api/get-cid" -Method Put -Body '{"IID":"YOUR_IID"}' | fl
+```
+
+**Sample IIDs**  
+Working:  
+`442875505090948411270215934376216135091582729253066826014283446`  
+`051923872671115344086001594721430521885136096510351941`  
+`11559651388686058381408103099539105671982173830670`  
+
+Not working:  
+`306067187404557726113033204018591407844012028382212573067528563`  
+`012865090566306462833244979085161985170114240944315944`  
+
+---
+
+## Supported Products
+
+- Windows XP and later versions
+- Office XP and later versions
+
+**Notes:**
+
+- Only Windows and Office product keys that have a phone license are supported.
+- Key types such as `PGS:TB`, `Retail:TB:Eval`, `Retail:TB:Sub`, `ltPIN EULA`, etc., are not supported.
+- IID lengths of 50, 54, and 63 digits are supported.
+
+---
+
+## Error Codes
+
+| Error Code | Error Message                                                                                         |
+| ---------- | ----------------------------------------------------------------------------------------------------- |
+| 45270      | DMAK activation override limit reached                                                                |
+| 45090      | The product key is blocked either through PK Config file or through other mechanism                   |
+| 45112      | Invaild IID                                                                                           |
+| 45057      | Unknown SLS status = 200 No business rules available to evaluate activation for specified product key |
+| 45269      | ROT activation override limit reached                                                                 |
+| 45167      | Default Key was provided during installation. Please provide original Product Key.                    |
+| 45090      | This pid is blocked                                                                                   |
+
+---
+
+## Important Info
+
+- A product key can be recovered from a PKey2009 (Windows 8 / Office 2013 and later) IID. I don't log any IIDs or images on the server, but if you want to be 100% sure a sensitive key stays private, you can use Microsoft's official site ([visualsupport.microsoft.com](https://visualsupport.microsoft.com/)) or a local tool like [PKeyMaster](/pkeymaster).
+- You can use this web tool in your browser or the [API](#api-usage) in scripts to get a CID from an IID or an image, without needing a Microsoft account or captcha.
+- Generating a CID consumes an activation slot.
+
+---
+
+:::tip
+
+Need help? [**Contact us**](https://discord.gg/476fzQ3mV3).
+
+:::
