@@ -1,14 +1,43 @@
 ---
 sidebar_position: 1
+title: PKeyMaster - Windows & Office Product Key Toolkit
+sidebar_label: PKeyMaster
 ---
 
+import Head from '@docusaurus/Head';
 import Carousel from '@site/src/components/Carousel';
+
+export const softwareSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'PKeyMaster',
+  description: 'An open-source toolkit for Microsoft product key validation, CID retrieval, and advanced key scanning.',
+  url: 'https://ntriver.org/pkeymaster',
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'Windows Vista, Windows 7, Windows 8, Windows 8.1, Windows 10, Windows 11',
+  downloadUrl: 'https://github.com/ntriver-org/PKeyMaster/archive/refs/heads/main.zip',
+  sameAs: [
+    'https://github.com/ntriver-org/PKeyMaster',
+    'https://codeberg.org/ntriver-org/PKeyMaster',
+    'https://tangled.org/windowsaddict.ntriver.org/PKeyMaster',
+  ],
+  author: {
+    '@type': 'Organization',
+    name: 'NTriver.org',
+    url: 'https://ntriver.org',
+  },
+  isAccessibleForFree: true,
+};
 
 # PKeyMaster
 
 An open-source toolkit for Microsoft product key validation, CID retrieval, and advanced key scanning.
 
 [![GitHub](https://img.shields.io/badge/GitHub-ntriver--org%2FPKeyMaster-0060c0?logo=github&style=flat)](https://github.com/ntriver-org/PKeyMaster)
+
+<Head>
+  <script type="application/ld+json">{JSON.stringify(softwareSchema)}</script>
+</Head>
 
 ---
 
@@ -56,15 +85,15 @@ irm https://get.ntriver.org/pkeymaster | iex
 ## Screenshots
 
 <Carousel images={[
-  { src: require('./assets/pkeymaster-keychecker.png').default, caption: 'Key Checker' },
-  { src: require('./assets/pkeymaster-keychecker-pre-vista.png').default, caption: 'Key Checker (Pre-Vista)' },
-  { src: require('./assets/pkeymaster-keychecker-pre-98.png').default, caption: 'Key Checker (Pre-98)' },
-  { src: require('./assets/pkeymaster-keychecker-redeem-key.png').default, caption: 'Key Checker (Redeem Key)' },
-  { src: require('./assets/pkeymaster-iid-cid.png').default, caption: 'IID / CID' },
-  { src: require('./assets/pkeymaster-trusted-store.png').default, caption: 'Trusted Store Scan' },
-  { src: require('./assets/pkeymaster-registry-scan.png').default, caption: 'Registry Scan' },
-  { src: require('./assets/pkeymaster-detailed-logs.png').default, caption: 'Detailed Logs' },
-  { src: require('./assets/pkeymaster-about.png').default, caption: 'Help/About' },
+  { src: require('./assets/pkeymaster-keychecker.png').default, caption: 'Key Checker', alt: 'PKeyMaster Key Checker validating a product key' },
+  { src: require('./assets/pkeymaster-keychecker-pre-vista.png').default, caption: 'Key Checker (Pre-Vista)', alt: 'PKeyMaster Key Checker validating a pre-Vista product key' },
+  { src: require('./assets/pkeymaster-keychecker-pre-98.png').default, caption: 'Key Checker (Pre-98)', alt: 'PKeyMaster Key Checker validating a pre-Windows 98 product key' },
+  { src: require('./assets/pkeymaster-keychecker-redeem-key.png').default, caption: 'Key Checker (Redeem Key)', alt: 'PKeyMaster Key Checker checking a Microsoft redeem key' },
+  { src: require('./assets/pkeymaster-iid-cid.png').default, caption: 'IID / CID', alt: 'PKeyMaster IID and CID retrieval screenshot' },
+  { src: require('./assets/pkeymaster-trusted-store.png').default, caption: 'Trusted Store Scan', alt: 'PKeyMaster Trusted Store scan screenshot' },
+  { src: require('./assets/pkeymaster-registry-scan.png').default, caption: 'Registry Scan', alt: 'PKeyMaster Registry Scan screenshot' },
+  { src: require('./assets/pkeymaster-detailed-logs.png').default, caption: 'Detailed Logs', alt: 'PKeyMaster Detailed Logs output screenshot' },
+  { src: require('./assets/pkeymaster-about.png').default, caption: 'Help/About', alt: 'PKeyMaster Help and About screen' },
 ]} />
 
 ## PKeyMaster Latest Release

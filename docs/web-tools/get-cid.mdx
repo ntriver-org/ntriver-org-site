@@ -1,14 +1,36 @@
 ---
 sidebar_position: 2
-title: Get CID
-description: Generate a Confirmation ID (CID) from an Installation ID for offline Windows and Office activation.
+title: Get Confirmation ID (CID) from IID - Windows & Office
+sidebar_label: Get CID
 ---
 
+import Head from '@docusaurus/Head';
 import GetCid from '@site/src/components/GetCid';
+
+export const webAppSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'Get CID - NTriver.org',
+  description: 'Generate a Confirmation ID (CID) from an Installation ID (IID) or screenshot for offline Windows and Office activation, via browser or API.',
+  url: 'https://ntriver.org/web-tools/get-cid',
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'Any',
+  browserRequirements: 'Requires JavaScript',
+  author: {
+    '@type': 'Organization',
+    name: 'NTriver.org',
+    url: 'https://ntriver.org',
+  },
+  isAccessibleForFree: true,
+};
 
 # Get CID
 
-Generate a Confirmation ID (CID) from an Installation ID for offline Windows and Office activation.
+Generate a Confirmation ID (CID) from an Installation ID (IID) or screenshot for offline Windows and Office activation, via browser or API.
+
+<Head>
+  <script type="application/ld+json">{JSON.stringify(webAppSchema)}</script>
+</Head>
 
 <GetCid />
 
@@ -40,7 +62,7 @@ Another reason you might need a CID is that each key has a limited number of onl
 
 ## How does it work?
 
-Check [here](/pkeymaster/cid-visual-api#how-does-it-work).
+See how the [CID Visual API](/pkeymaster/cid-visual-api#how-does-it-work) works.
 
 ---
 
@@ -103,6 +125,6 @@ Not working:
 
 :::tip
 
-Need help? [**Contact us**](https://discord.gg/476fzQ3mV3).
+Need help? [**Contact us**](/contact-us).
 
 :::
