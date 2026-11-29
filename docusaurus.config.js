@@ -33,6 +33,27 @@ const config = {
 
   onBrokenLinks: 'throw',
 
+  plugins: [
+    function paddleOcrBundlerPlugin() {
+      return {
+        name: 'paddleocr-bundler-plugin',
+        configureWebpack(_config, isServer) {
+          if (isServer) return {};
+          return {
+            resolve: {
+              conditionNames: ['onnxruntime-web-use-extern-wasm', '...'],
+              fallback: {
+                fs: false,
+                path: false,
+                crypto: false,
+              },
+            },
+          };
+        },
+      };
+    },
+  ],
+
   // Even if you don't use internationalization, you can use this field to set
   // useful metadata like html lang. For example, if your site is Chinese, you
   // may want to replace "en" with "zh-Hans".
