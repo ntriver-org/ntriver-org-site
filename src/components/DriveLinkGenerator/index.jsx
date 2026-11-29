@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import useIsBrowser from '@docusaurus/useIsBrowser';
 import { useLocation } from '@docusaurus/router';
-import styles from './DriveLinkGenerator.module.css';
+import styles from './styles.module.css';
 
 /* ── Icon helpers ─────────────────────────────────────────────────────────── */
 

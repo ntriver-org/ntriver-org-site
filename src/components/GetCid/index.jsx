@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect, useId, useCallback } from 'react';
 import useIsBrowser from '@docusaurus/useIsBrowser';
-import styles from './GetCid.module.css';
+import styles from './styles.module.css';
 
 /* ── Icon helpers ─────────────────────────────────────────────────────────── */
 
