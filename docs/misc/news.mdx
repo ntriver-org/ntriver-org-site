@@ -1,0 +1,165 @@
+---
+sidebar_position: 1
+slug: /news
+title: NTriver News
+sidebar_label: News
+toc_max_heading_level: 2
+---
+
+import styles from './news.module.css';
+
+export function NewsItem({date, note, children}) {
+  return (
+    <li className={styles.item}>
+      <div className={styles.header}>
+        <time className={styles.dateBadge}>{date}</time>
+        <span className={styles.title}>{children}</span>
+      </div>
+      {note && <div className={styles.body}>{note}</div>}
+    </li>
+  );
+}
+
+# NTriver News
+
+Latest updates, releases, and announcements from NTriver.org.
+
+---
+
+## Site & Projects Updates
+
+<ul className={styles.timeline}>
+
+<NewsItem date="6-Oct-26">[PKeyMaster 0.4](/pkeymaster/changelog#04) is released</NewsItem>
+
+<NewsItem
+  date="29-Sep-26"
+  note={
+    <>
+      Launcher scripts for running NTriver.org tools from PowerShell (e.g.,{' '}
+      <code>irm https://get.ntriver.org/pkeymaster | iex</code>).
+    </>
+  }
+>
+  Added a [GitHub repo](https://github.com/ntriver-org/ntriver-org.github.io) for get.ntriver.org
+</NewsItem>
+
+<NewsItem date="21-Jul-26">Added [Download Windows / Office](/download-windows-office) section</NewsItem>
+
+<NewsItem date="28-Jun-26">[PKeyMaster 0.3](/pkeymaster/changelog#03) is released</NewsItem>
+
+<NewsItem date="24-Jun-26">[PKeyMaster 0.2](/pkeymaster/changelog#02) is released</NewsItem>
+
+<NewsItem
+  date="23-Jun-26"
+  note="Download links and compatibility tables."
+>
+  Added [.NET Framework](/guides/dotnet-framework-downloads) and [Windows PowerShell](/guides/windows-powershell-downloads) guides
+</NewsItem>
+
+<NewsItem date="23-Jun-26">Initial release of [PKeyMaster 0.1](/pkeymaster/changelog#01)</NewsItem>
+
+<NewsItem date="23-Jun-26">NTriver.org is launched</NewsItem>
+
+</ul>
+
+---
+
+## ISO & ESD Updates
+
+All releases below are available in the [Download Windows / Office](/download-windows-office) section.
+
+<ul className={styles.timeline}>
+
+<NewsItem date="22-Oct-26">Added October 2026 all-language ISOs</NewsItem>
+
+<NewsItem date="21-Oct-26">Added October 2026 EN &amp; RU ISOs</NewsItem>
+
+<NewsItem date="18-Oct-26">Added Windows 11 26300.9711 ESDs</NewsItem>
+
+<NewsItem date="30-Sep-26">Added Windows 11 26H2 ISOs</NewsItem>
+
+<NewsItem date="29-Sep-26">Added Windows 11 26H2 ESDs</NewsItem>
+
+<NewsItem date="24-Sep-26">Added re-updated September 2026 ISOs</NewsItem>
+
+<NewsItem date="23-Sep-26">Added Windows 11 26H2 IoT Enterprise</NewsItem>
+
+<NewsItem date="20-Sep-26">Added Server 2008 Multi (without Hyper-V) (MDC)</NewsItem>
+
+<NewsItem date="18-Sep-26">Added September 2026 remaining language ISOs</NewsItem>
+
+<NewsItem date="16-Sep-26">Added September 2026 EN &amp; RU ISOs</NewsItem>
+
+<NewsItem date="12-Sep-26">Added Windows 11 25H2 September 2026 ESDs</NewsItem>
+
+<NewsItem
+  date="10-Sep-26"
+  note={<code>9600.16384.130821-1623_WOAFRE_ClientRT_O15_RU-RU-IRM_CCSA_DV5.ISO</code>}
+>
+  Added missing Russian Windows RT 8.1 ISO
+</NewsItem>
+
+<NewsItem date="3-Sep-26">Added more Server 2008 R2 files</NewsItem>
+
+<NewsItem date="2-Sep-26">Added more Server 2008 files</NewsItem>
+
+<NewsItem date="1-Sep-26">Added Server 2008 ISOs</NewsItem>
+
+<NewsItem date="28-Aug-26">Added all remaining ESD files &amp; missing files page</NewsItem>
+
+<NewsItem
+  date="27-Aug-26"
+  note={<code>18363.356.190918-2052.19h2_release_svc_refresh_CLIENTBUSINESS_VOL_x64FRE_fr-ca.esd</code>}
+>
+  Added missing Windows 10 1909 fr-ca ESD
+</NewsItem>
+
+<NewsItem date="25-Aug-26">Added Windows 10 1709, 1803, 1809, 1903 &amp; 1909 ESDs</NewsItem>
+
+<NewsItem date="24-Aug-26">Added Windows 10 1703 ESDs</NewsItem>
+
+<NewsItem date="21-Aug-26">Added August 2026 remaining language ISOs</NewsItem>
+
+<NewsItem date="19-Aug-26">Added August 2026 EN &amp; RU ISOs</NewsItem>
+
+<NewsItem date="18-Aug-26">Added Windows 10 1511 &amp; 1607 ESDs</NewsItem>
+
+<NewsItem date="17-Aug-26">Added Server 2008 R2 ISOs</NewsItem>
+
+<NewsItem date="12-Aug-26" note="Added Microsoft static links for both editions.">
+  Added Windows 8.1 Embedded Industry Pro &amp; Thin PC
+</NewsItem>
+
+<NewsItem date="11-Aug-26">Added Server 2012, 2012 R2, 2016 &amp; 2019 ISOs</NewsItem>
+
+<NewsItem date="10-Aug-26">Added Server 2022 / 2025 Datacenter Azure &amp; Windows 10 1507 ESDs</NewsItem>
+
+<NewsItem date="9-Aug-26">Added Windows Server 2022 &amp; 2025 ISOs</NewsItem>
+
+<NewsItem date="8-Aug-26">Added Windows Vista ISOs</NewsItem>
+
+<NewsItem date="6-Aug-26">Added Windows 7 ISOs</NewsItem>
+
+<NewsItem date="5-Aug-26">Added Windows 10 CMGE download links</NewsItem>
+
+<NewsItem date="4-Aug-26">Added Windows 8.1 ProfessionalStudent &amp; CoreConnectedSingleLanguage</NewsItem>
+
+<NewsItem
+  date="3-Aug-26"
+  note="Includes Windows 8.1 with Update 2 - RT (ARM) (With Office 2013 RT) ESD."
+>
+  Added Windows RT 8.1 OEM ISOs &amp; English RT ESD
+</NewsItem>
+
+<NewsItem date="2-Aug-26">Added Windows 8 &amp; LTSC ISOs</NewsItem>
+
+<NewsItem date="30-Jul-26">Added Windows 8.1 ESDs</NewsItem>
+
+<NewsItem date="29-Jul-26">Added Windows 8.1 &amp; Home China links</NewsItem>
+
+<NewsItem date="27-Jul-26">Added Windows 10 ISOs</NewsItem>
+
+<NewsItem date="25-Jul-26">Added July 2026 updated ISOs</NewsItem>
+
+</ul>

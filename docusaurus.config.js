@@ -154,6 +154,7 @@ const config = {
             ],
           },
           { to: '/blog', label: 'Blog', position: 'right' },
+          { to: '/news', label: 'News', position: 'right' },
           { to: '/credits', label: 'Credits', position: 'right' },
           { to: '/contact-us', label: 'Contact Us', position: 'right' },
           {
@@ -201,12 +202,12 @@ const config = {
                 to: '/blog',
               },
               {
-                label: 'Credits',
-                to: '/credits',
+                label: 'News',
+                to: '/news',
               },
               {
-                label: 'Troubleshoot',
-                to: '/troubleshoot',
+                label: 'Credits',
+                to: '/credits',
               },
               {
                 label: 'Contact Us',
