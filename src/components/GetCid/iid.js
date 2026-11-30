@@ -148,6 +148,24 @@ function findExactBlockedIid(tokens) {
   return null;
 }
 
+// A numbered Installation ID layout can put all nine labels before their
+// values (for example, a row of labels followed by a row of groups). Only
+// discard single-digit tokens when the complete 1–9 label sequence is present.
+function findNumberedSevenDigitIid(text) {
+  const tokens = String(text).match(/\d+/g) || [];
+  const labels = tokens.filter((token) => token.length === 1 && token >= '1' && token <= '9');
+  if (labels.join('') !== '123456789') return null;
+
+  const groups = tokens.filter((token) => !(token.length === 1 && token >= '1' && token <= '9'));
+  for (let start = 0; start <= groups.length - 9; start += 1) {
+    const candidateGroups = groups.slice(start, start + 9);
+    if (!candidateGroups.every((group) => group.length === 7)) continue;
+    const candidate = candidateGroups.join('');
+    if (isValidCleanIid(candidate)) return candidate;
+  }
+  return null;
+}
+
 /**
  * Extracts and validates the first Mod-7 valid IID (50, 54, or 63 digits) from OCR text:
  * 1. Line-by-line scan (prevents adjacent rows from bleeding together).
@@ -163,7 +181,7 @@ export function extractValidIidFromText(text) {
   }
 
   const allTokens = extractCleanTokens(text);
-  return findExactBlockedIid(allTokens) || findIidInTokens(allTokens);
+  return findExactBlockedIid(allTokens) || findNumberedSevenDigitIid(text) || findIidInTokens(allTokens);
 }
 
 export function parseIidToGroups(text) {
