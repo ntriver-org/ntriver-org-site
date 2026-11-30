@@ -40,6 +40,9 @@ const config = {
         configureWebpack(_config, isServer) {
           if (isServer) return {};
           return {
+            node: {
+              __dirname: false,
+            },
             resolve: {
               conditionNames: ['onnxruntime-web-use-extern-wasm', '...'],
               fallback: {

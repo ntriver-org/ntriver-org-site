@@ -3,11 +3,11 @@ export const DEFAULT_MODEL_BASE_URL = '/models/paddleocr';
 export const PP_OCRV6_SMALL_MODELS = Object.freeze({
   detection: Object.freeze({
     modelName: 'PP-OCRv6_small_det',
-    fileName: 'PP-OCRv6_small_det_onnx_infer.tar',
+    fileName: 'PP-OCRv6_small_det_onnx_infer.ocrdata',
   }),
   recognition: Object.freeze({
     modelName: 'PP-OCRv6_small_rec',
-    fileName: 'PP-OCRv6_small_rec_onnx_infer.tar',
+    fileName: 'PP-OCRv6_small_rec_onnx_infer.ocrdata',
   }),
 });
 

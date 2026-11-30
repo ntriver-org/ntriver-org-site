@@ -253,6 +253,48 @@
   margin-top: 0.15rem;
 }
 
+.imageErrorInline {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.81rem;
+  font-weight: 500;
+  color: #c02b2b;
+  line-height: 1.35;
+}
+
+:global([data-theme='dark']) .imageErrorInline {
+  color: #ff7b72;
+}
+
+.imageErrorInline svg {
+  flex-shrink: 0;
+}
+
+.imageErrorBanner {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0.55rem 0.75rem;
+  margin-bottom: 0.9rem;
+  border-radius: 6px;
+  border: 1px solid #fca5a5;
+  background-color: #fee2e2;
+  color: #991b1b;
+  font-size: 0.83rem;
+  font-weight: 500;
+}
+
+:global([data-theme='dark']) .imageErrorBanner {
+  border-color: rgba(239, 68, 68, 0.45);
+  background-color: rgba(239, 68, 68, 0.16);
+  color: #fca5a5;
+}
+
+.imageErrorBanner svg {
+  flex-shrink: 0;
+}
+
 @media (max-width: 520px) {
   .imagePreviewCard {
     flex-direction: column;

@@ -8,6 +8,28 @@ import {
 import { prepareImageForOcr, rotatePreparedInput } from './image.js';
 import { formatOcrResult, getBoundingBox, groupItemsIntoLines } from './postprocess.js';
 
+const MODEL_CACHE_NAME = 'paddleocr-models-v1';
+
+function createCachedFetch(baseFetch = fetch) {
+  return async (input, init) => {
+    const url = typeof input === 'string' ? input : input?.url || '';
+    const isModelRequest = url.includes('.ocrdata') || url.includes('.tar');
+    if (!isModelRequest || typeof caches === 'undefined') {
+      return baseFetch(input, init);
+    }
+    try {
+      const cache = await caches.open(MODEL_CACHE_NAME);
+      const cached = await cache.match(url);
+      if (cached) return cached;
+      const response = await baseFetch(input, init);
+      if (response.ok) await cache.put(url, response.clone()).catch(() => {});
+      return response;
+    } catch {
+      return baseFetch(input, init);
+    }
+  };
+}
+
 function resolveAsset(explicitAsset, modelName, defaultModel, modelBaseUrl, useBuiltinCdnModels) {
   if (explicitAsset) return explicitAsset;
   if (!useBuiltinCdnModels && modelName === defaultModel.modelName) {
@@ -68,6 +90,7 @@ export function buildSdkCreateOptions(options = {}) {
     textRecognitionBatchSize: rest.textRecognitionBatchSize ?? 6,
     worker: rest.worker ?? false,
     ortOptions,
+    ...(!worker ? { fetch: createCachedFetch(rest.fetch || fetch) } : {}),
     initialize: true,
   };
 }
@@ -78,26 +101,24 @@ function getOrientationCandidates(rawResult) {
 
   let verticalWeight = 0;
   let horizontalWeight = 0;
-  let scoreSum = 0;
 
   for (const item of items) {
     const text = typeof item.text === 'string' ? item.text.trim() : '';
     const box = getBoundingBox(item.poly);
     const weight = Math.max(1, text.length);
-    scoreSum += Number.isFinite(item.score) ? item.score : 0;
     if (box.height > box.width * 1.3) verticalWeight += weight;
     else if (box.width > box.height * 1.3) horizontalWeight += weight;
   }
 
-  const meanScore = scoreSum / items.length;
+  const charScore = scoreRawResult(rawResult);
 
   if (verticalWeight > horizontalWeight) {
-    // High score on vertical boxes means paddleocr-js's 90° CCW crop rotation already
-    // made characters upright, so the image is rotated 90° CW -> 270° makes it upright.
-    return meanScore >= 0.72 ? [270] : [90, 270];
+    // High char-weighted score on vertical boxes suggests 90° CW (270° fixes it);
+    // lower score suggests 90° CCW (90° fixes it). Keep the other as fallback if < 0.85.
+    return charScore >= 0.82 ? [270, 90] : [90, 270];
   }
 
-  if (items.length >= 2 && meanScore < 0.62) {
+  if (items.length >= 2 && charScore < 0.72) {
     return [180];
   }
 
