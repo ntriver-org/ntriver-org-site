@@ -473,12 +473,15 @@ export default function GetCid() {
             disabled={isLoading || isProcessingImage}
             title="Select, drop, or paste an image containing the Installation ID"
           >
+            <span className={styles.dropzoneLeft}>
+              <ImageIcon size={18} className={styles.dropzoneIcon} />
+              <span className={styles.dropzoneHint}>
+                Drop an image here, or press <kbd className={styles.dropzoneKbd}>Ctrl+V</kbd> to paste
+              </span>
+            </span>
             <span className={styles.dropzoneButton}>
               <UploadIcon size={14} />
               <span>{isProcessingImage ? 'Reading image...' : 'Select Image'}</span>
-            </span>
-            <span className={styles.dropzoneHint}>
-              Drag &amp; drop an image here, or press <kbd className={styles.dropzoneKbd}>Ctrl+V</kbd> to paste
             </span>
           </button>
         )}
@@ -500,23 +503,23 @@ export default function GetCid() {
                 {selectedImage.width} &times; {selectedImage.height} &middot;{' '}
                 {formatBytes(selectedImage.size)} &middot; {selectedImage.format}
               </div>
-              <div className={styles.previewActions}>
-                <button
-                  type="button"
-                  className={`${styles.secondaryButton} ${styles.compactButton} ${styles.removeImageButton}`}
-                  onClick={handleRemoveImage}
-                  disabled={isLoading}
-                >
-                  <ClearIcon />
-                  <span>{isProcessingImage ? 'Cancel' : 'Remove'}</span>
-                </button>
-                {imageError && (
-                  <span className={styles.imageErrorInline} role="alert">
-                    <AlertIcon size={14} />
-                    <span>{imageError}</span>
-                  </span>
-                )}
-              </div>
+              {imageError && (
+                <div className={styles.imageErrorInline} role="alert">
+                  <AlertIcon size={14} />
+                  <span>{imageError}</span>
+                </div>
+              )}
+            </div>
+            <div className={styles.previewActions}>
+              <button
+                type="button"
+                className={`${styles.secondaryButton} ${styles.compactButton} ${styles.removeImageButton}`}
+                onClick={handleRemoveImage}
+                disabled={isLoading}
+              >
+                <ClearIcon />
+                <span>{isProcessingImage ? 'Cancel' : 'Remove'}</span>
+              </button>
             </div>
           </div>
         )}
@@ -619,10 +622,8 @@ export default function GetCid() {
         </div>
       </div>
 
-      <div ref={resultRef} />
-
       {errorData && (
-        <div className={`${styles.card} ${styles.errorCard}`}>
+        <div ref={resultRef} className={`${styles.card} ${styles.errorCard}`}>
           <div className={styles.titleRow}>
             <AlertIcon className={styles.errorTitleIcon} />
             <h3 className={styles.title}>Failed!</h3>
@@ -657,7 +658,7 @@ export default function GetCid() {
       )}
 
       {result && result.success && (
-        <div className={`${styles.card} ${styles.successCard}`}>
+        <div ref={resultRef} className={`${styles.card} ${styles.successCard}`}>
           <div className={styles.successHeader}>
             <div className={styles.titleRow}>
               <SuccessBadgeIcon />

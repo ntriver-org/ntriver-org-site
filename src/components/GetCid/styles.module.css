@@ -10,8 +10,8 @@
   border-radius: 8px;
   background-color: #edf0f2;
   box-shadow: var(--ifm-global-shadow-lw, 0 1px 3px rgba(0, 0, 0, 0.05));
-  padding: 1.25rem 1.4rem;
-  margin-bottom: 1.25rem;
+  padding: 1rem 1.3rem;
+  margin-bottom: 0.95rem;
 }
 
 :global([data-theme='dark']) .card {
@@ -86,7 +86,7 @@
   display: grid;
   grid-template-columns: repeat(9, 1fr);
   gap: 8px;
-  margin-bottom: 1.25rem;
+  margin-bottom: 0.95rem;
 }
 
 .groupedGrid[data-layout='compact'] {
@@ -184,20 +184,38 @@
 .dropzone {
   width: 100%;
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
-  gap: 0.45rem;
-  padding: 0.9rem 1rem;
-  margin-bottom: 1rem;
+  justify-content: space-between;
+  gap: 0.65rem 1rem;
+  padding: 0.6rem 0.85rem;
+  margin-bottom: 0.9rem;
   border: 1.5px dashed #aeb6bf;
   border-radius: 8px;
   background-color: var(--ifm-background-color, #f8f9fa);
   color: var(--ifm-font-color-base);
   cursor: pointer;
   font-family: inherit;
-  text-align: center;
+  text-align: left;
   transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.dropzoneLeft {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-width: 0;
+}
+
+.dropzoneIcon {
+  stroke: var(--ifm-color-emphasis-600);
+  flex-shrink: 0;
+}
+
+.dropzone:hover:not(:disabled) .dropzoneIcon,
+.dropzoneDragging .dropzoneIcon {
+  stroke: var(--ifm-color-primary, #00732e);
 }
 
 .dropzone:hover:not(:disabled),
@@ -281,9 +299,9 @@
 .imagePreviewCard {
   display: flex;
   align-items: center;
-  gap: 0.9rem;
-  padding: 0.75rem;
-  margin-bottom: 1.25rem;
+  gap: 0.8rem;
+  padding: 0.55rem 0.75rem;
+  margin-bottom: 0.9rem;
   border: 1px solid #c2c8ce;
   border-radius: 8px;
   background-color: var(--ifm-background-color, #f8f9fa);
@@ -296,8 +314,8 @@
 }
 
 .previewThumbFrame {
-  width: 128px;
-  height: 82px;
+  width: 72px;
+  height: 46px;
   flex-shrink: 0;
   border-radius: 6px;
   border: 1px solid #c2c8ce;
@@ -325,7 +343,7 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
+  gap: 0.2rem;
 }
 
 .previewFileName {
@@ -345,9 +363,7 @@
 .previewActions {
   display: flex;
   align-items: center;
-  gap: 7px;
-  flex-wrap: wrap;
-  margin-top: 0.15rem;
+  flex-shrink: 0;
 }
 
 .imageErrorInline {
@@ -612,7 +628,7 @@
   display: flex;
   justify-content: center;
   gap: 8px;
-  margin-bottom: 0.9rem;
+  margin-bottom: 0.75rem;
   flex-wrap: wrap;
 }
 
@@ -731,7 +747,7 @@
 .copyCidContainer {
   display: flex;
   justify-content: center;
-  margin-bottom: 1rem;
+  margin-bottom: 0.8rem;
 }
 
 .copyCidButton {
@@ -767,7 +783,7 @@
 
 /* ── Metadata Box ── */
 .metaBox {
-  padding: 0.7rem 1rem;
+  padding: 0.6rem 0.9rem;
   background-color: var(--ifm-background-color, #f8f9fa);
   border: 1px solid #c2c8ce;
   border-radius: 6px;
