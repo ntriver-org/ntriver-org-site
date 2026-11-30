@@ -451,17 +451,6 @@ export default function GetCid() {
             <KeyIcon size={24} className={styles.titleIcon} />
             <h2 className={styles.title}>CID Tool</h2>
           </div>
-
-          <button
-            type="button"
-            className={`${styles.secondaryButton} ${styles.headerActionButton}`}
-            onClick={() => fileInputRef.current?.click()}
-            disabled={isLoading || isProcessingImage}
-            title="Select an image containing the Installation ID"
-          >
-            <UploadIcon size={14} />
-            <span>{isProcessingImage ? 'Reading image...' : 'Select Image'}</span>
-          </button>
         </div>
 
         <input
@@ -476,13 +465,23 @@ export default function GetCid() {
           }}
         />
 
-        <div className={styles.inputSectionHeader}>
-          <span className={styles.inputSectionTitle}>
-            {isProcessingImage
-              ? 'Extracting Installation ID (IID) from image...'
-              : 'Enter your Installation ID (IID), or drop/paste an image'}
-          </span>
-        </div>
+        {!hasImage && (
+          <button
+            type="button"
+            className={`${styles.dropzone} ${isDragging ? styles.dropzoneDragging : ''}`}
+            onClick={() => fileInputRef.current?.click()}
+            disabled={isLoading || isProcessingImage}
+            title="Select, drop, or paste an image containing the Installation ID"
+          >
+            <span className={styles.dropzoneButton}>
+              <UploadIcon size={14} />
+              <span>{isProcessingImage ? 'Reading image...' : 'Select Image'}</span>
+            </span>
+            <span className={styles.dropzoneHint}>
+              Drag &amp; drop an image here, or press <kbd className={styles.dropzoneKbd}>Ctrl+V</kbd> to paste
+            </span>
+          </button>
+        )}
 
         {hasImage && (
           <div className={styles.imagePreviewCard}>
@@ -528,6 +527,14 @@ export default function GetCid() {
             <span>{imageError}</span>
           </div>
         )}
+
+        <div className={styles.inputSectionHeader}>
+          <span className={styles.inputSectionTitle}>
+            {isProcessingImage
+              ? 'Extracting Installation ID (IID) from image...'
+              : 'Enter your Installation ID (IID)'}
+          </span>
+        </div>
 
         {(!hasImage || !isProcessingImage) && (
           <div className={styles.groupedGrid} data-layout={gridLayout || undefined}>
