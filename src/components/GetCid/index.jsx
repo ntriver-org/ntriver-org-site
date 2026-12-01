@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useId, useCallback } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import Link from '@docusaurus/Link';
 import useIsBrowser from '@docusaurus/useIsBrowser';
 import styles from './styles.module.css';
@@ -68,6 +68,7 @@ export default function GetCid() {
   const isBrowser = useIsBrowser();
   const [groupedValues, setGroupedValues] = useState(Array(9).fill(''));
   const [selectedImage, setSelectedImage] = useState(null);
+  const [isImagePreviewOpen, setIsImagePreviewOpen] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const [isProcessingImage, setIsProcessingImage] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -79,8 +80,8 @@ export default function GetCid() {
   const [gridLayout, setGridLayout] = useState(null);
   const [cidLayout, setCidLayout] = useState(null);
 
-  const groupIdPrefix = useId();
   const inputCardRef = useRef(null);
+  const imagePreviewDialogRef = useRef(null);
   const digitMeasureRef = useRef(null);
   const groupInputRefs = useRef([]);
   const fileInputRef = useRef(null);
@@ -112,6 +113,13 @@ export default function GetCid() {
       resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
   }, [result, errorData]);
+
+  useEffect(() => {
+    const dialog = imagePreviewDialogRef.current;
+    if (!dialog) return;
+    if (isImagePreviewOpen && !dialog.open) dialog.showModal();
+    if (!isImagePreviewOpen && dialog.open) dialog.close();
+  }, [isImagePreviewOpen]);
 
   useEffect(() => {
     if (!isBrowser) return;
@@ -298,6 +306,7 @@ export default function GetCid() {
     imageLoadIdRef.current += 1;
     clearPreviewUrl();
     setSelectedImage(null);
+    setIsImagePreviewOpen(false);
     setIsProcessingImage(false);
     setImageError(null);
     setValidationError(null);
@@ -488,13 +497,21 @@ export default function GetCid() {
 
         {hasImage && (
           <div className={styles.imagePreviewCard}>
-            <div className={styles.previewThumbFrame}>
-              <img
-                src={selectedImage.previewUrl}
-                alt="Selected Installation ID image"
-                className={styles.previewThumb}
-              />
-            </div>
+            <button
+              type="button"
+              className={styles.previewImageButton}
+              onClick={() => setIsImagePreviewOpen(true)}
+              aria-label={`View ${selectedImage.name} larger`}
+              title="View image larger"
+            >
+              <span className={styles.previewThumbFrame}>
+                <img
+                  src={selectedImage.previewUrl}
+                  alt=""
+                  className={styles.previewThumb}
+                />
+              </span>
+            </button>
             <div className={styles.previewDetails}>
               <div className={styles.previewFileName} title={selectedImage.name}>
                 {selectedImage.name}
@@ -524,6 +541,36 @@ export default function GetCid() {
           </div>
         )}
 
+        {selectedImage && (
+          <dialog
+            ref={imagePreviewDialogRef}
+            className={styles.imagePreviewDialog}
+            aria-label={`Image preview: ${selectedImage.name}`}
+            onClose={() => setIsImagePreviewOpen(false)}
+            onClick={(event) => {
+              if (event.target === event.currentTarget) setIsImagePreviewOpen(false);
+            }}
+          >
+            <div className={styles.imagePreviewDialogHeader}>
+              <span className={styles.imagePreviewDialogTitle}>{selectedImage.name}</span>
+              <button
+                type="button"
+                className={styles.imagePreviewCloseButton}
+                onClick={() => setIsImagePreviewOpen(false)}
+                autoFocus
+              >
+                <ClearIcon />
+                <span>Close</span>
+              </button>
+            </div>
+            <img
+              src={selectedImage.previewUrl}
+              alt={`Full preview of ${selectedImage.name}`}
+              className={styles.imagePreviewLarge}
+            />
+          </dialog>
+        )}
+
         {!hasImage && imageError && (
           <div className={styles.imageErrorBanner} role="alert">
             <AlertIcon size={15} />
@@ -543,11 +590,7 @@ export default function GetCid() {
           <div className={styles.groupedGrid} data-layout={gridLayout || undefined}>
             {groupedValues.map((val, idx) => (
               <div key={idx} className={styles.groupItem}>
-                <label htmlFor={`${groupIdPrefix}-${idx}`} className={styles.groupLabel}>
-                  {idx + 1}
-                </label>
                 <input
-                  id={`${groupIdPrefix}-${idx}`}
                   ref={(el) => (groupInputRefs.current[idx] = el)}
                   type="text"
                   inputMode="numeric"
@@ -671,7 +714,6 @@ export default function GetCid() {
           <div className={styles.cidGrid} data-layout={cidLayout || undefined}>
             {cidBlocks.map((block) => (
               <div key={block.label} className={styles.groupItem}>
-                <span className={styles.groupLabel}>{block.label}</span>
                 <button
                   type="button"
                   className={`${styles.cidOutputBox} ${copiedKey === `block-${block.label}` ? styles.cidOutputBoxCopied : ''}`}
