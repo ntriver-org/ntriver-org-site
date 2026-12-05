@@ -76,6 +76,12 @@ The API is for scripts only, not for browsers on other websites. Send a `PUT` re
 irm "https://ntriver.org/api/get-cid" -Method Put -Body '{"IID":"YOUR_IID"}' | fl
 ```
 
+**curl (Linux / macOS)**
+
+```bash
+curl -X PUT "https://ntriver.org/api/get-cid" -H "Content-Type: application/json" -d '{"IID":"YOUR_IID"}'
+```
+
 **Sample IIDs**  
 Working:  
 `442875505090948411270215934376216135091582729253066826014283446`  
@@ -117,14 +123,25 @@ Not working:
 
 ## Important Info
 
-- A product key can be recovered from a PKey2009 (Windows 8 / Office 2013 and later) IID. I don't log any IIDs or images on the server, but if you want to be 100% sure a sensitive key stays private, you can use Microsoft's official site ([visualsupport.microsoft.com](https://visualsupport.microsoft.com/)) or a local tool like [PKeyMaster](/pkeymaster).
-- You can use this web tool in your browser or the [API](#api-usage) in scripts to get a CID from an IID or an image, without needing a Microsoft account or captcha.
+:::info
+
 - Generating a CID consumes an activation slot.
+- A shadow product key can be recovered from a PKey2009 (Windows 8 / Office 2013 and later) IID, which can also be used to activate that product.
+- We don't log any IIDs on the server (and screenshot OCR runs locally in your browser). However, if you want to be 100% sure a sensitive key stays private, you can use Microsoft's official site ([visualsupport.microsoft.com](https://visualsupport.microsoft.com/)) or a local tool like [PKeyMaster](/pkeymaster).
+
+**So why does this web tool exist?**
+
+- There are many types of keys whose IIDs can be shared publicly, such as PKey2005 algorithm keys (Windows Vista, 7, and Office 2010), PKey2009 keys with unlimited activations, or pre-Vista keys (which can be generated anyway).
+- This tool works without a Microsoft account or CAPTCHA, supports image OCR, and also offers an API for script automation. All of these features are missing from the official method.
+
+:::
 
 ---
 
+## Feedback
+
 :::tip
 
-Need help? [**Contact us**](/contact-us).
+Need help or want to report an issue? [**Contact us**](/contact-us).
 
 :::

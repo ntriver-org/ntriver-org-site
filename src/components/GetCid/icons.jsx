@@ -28,9 +28,9 @@ export function SpinnerIcon({ size = 18, className }) {
   );
 }
 
-export function CheckIcon({ size = 16 }) {
+export function CheckIcon({ size = 16, className }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" {...svgBase} strokeWidth="2.5">
+    <svg className={className} width={size} height={size} viewBox="0 0 24 24" {...svgBase} strokeWidth="2.5">
       <polyline points="20 6 9 17 4 12" />
     </svg>
   );
@@ -90,15 +90,6 @@ export function InfoIcon({ size = 18, className }) {
       <circle cx="12" cy="12" r="10" />
       <line x1="12" y1="16" x2="12" y2="12" />
       <line x1="12" y1="8" x2="12.01" y2="8" />
-    </svg>
-  );
-}
-
-export function SuccessBadgeIcon() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" {...svgBase} strokeWidth="2.5">
-      <circle cx="12" cy="12" r="10" fill="#28a745" stroke="#28a745" />
-      <polyline points="9 12 11.5 14.5 16 9.5" stroke="#fff" />
     </svg>
   );
 }

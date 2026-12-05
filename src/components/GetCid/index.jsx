@@ -24,7 +24,6 @@ import {
   InfoIcon,
   KeyIcon,
   SpinnerIcon,
-  SuccessBadgeIcon,
   UploadIcon,
 } from './icons';
 
@@ -132,7 +131,7 @@ export default function GetCid() {
       const pad = parseFloat(cardStyle.paddingLeft) + parseFloat(cardStyle.paddingRight);
       const available = cardEl.clientWidth - pad;
       const w7 = measureEl.getBoundingClientRect().width;
-      const fullMin = (w7 + 16) * 9 + 64;
+      const fullMin = (w7 + 16) * 9 + 100;
       const cidFourMin = ((w7 * 6) / 7 + 16) * 4 + 30;
 
       if (available >= fullMin) {
@@ -455,11 +454,10 @@ export default function GetCid() {
         <span ref={digitMeasureRef} className={styles.digitMeasure} aria-hidden="true">
           8888888
         </span>
-        <div className={styles.header}>
-          <div className={styles.titleRow}>
-            <KeyIcon size={24} className={styles.titleIcon} />
-            <h2 className={styles.title}>CID Tool</h2>
-          </div>
+
+        <div className={styles.cardHeader}>
+          <KeyIcon size={20} className={styles.cardHeaderIcon} />
+          <h2 className={styles.cardHeaderTitle}>CID Tool</h2>
         </div>
 
         <input
@@ -485,7 +483,7 @@ export default function GetCid() {
             <span className={styles.dropzoneLeft}>
               <ImageIcon size={18} className={styles.dropzoneIcon} />
               <span className={styles.dropzoneHint}>
-                Drop an image here, or press <kbd className={styles.dropzoneKbd}>Ctrl+V</kbd> to paste
+                Drop an IID screenshot here, or press <kbd className={styles.dropzoneKbd}>Ctrl+V</kbd> to paste
               </span>
             </span>
             <span className={styles.dropzoneButton}>
@@ -579,6 +577,7 @@ export default function GetCid() {
         )}
 
         <div className={styles.inputSectionHeader}>
+          {isProcessingImage && <SpinnerIcon size={16} className={styles.spinner} />}
           <span className={styles.inputSectionTitle}>
             {isProcessingImage
               ? 'Extracting Installation ID (IID) from image...'
@@ -596,8 +595,9 @@ export default function GetCid() {
                   inputMode="numeric"
                   maxLength={7}
                   className={styles.groupInput}
+                  data-filled={val.length > 0 ? 'true' : undefined}
                   value={val}
-                  placeholder=""
+                  placeholder={String(idx + 1)}
                   onChange={(e) => handleGroupChange(idx, e.target.value)}
                   onKeyDown={(e) => handleGroupKeyDown(idx, e)}
                   onPaste={(e) => handleGroupPaste(idx, e)}
@@ -626,19 +626,14 @@ export default function GetCid() {
               onClick={handleSubmit}
               disabled={isLoading || isProcessingImage}
             >
-              {isProcessingImage ? (
-                <>
-                  <SpinnerIcon size={16} className={styles.spinner} />
-                  <span>Extracting IID from image...</span>
-                </>
-              ) : isLoading ? (
+              {isLoading ? (
                 <>
                   <SpinnerIcon size={16} className={styles.spinner} />
                   <span>Retrieving CID...</span>
                 </>
               ) : (
                 <>
-                  <KeyIcon size={16} className={styles.buttonIcon} />
+                  <KeyIcon size={16} />
                   <span>Get Confirmation ID (CID)</span>
                 </>
               )}
@@ -667,16 +662,21 @@ export default function GetCid() {
 
       {errorData && (
         <div ref={resultRef} className={`${styles.card} ${styles.errorCard}`}>
-          <div className={styles.titleRow}>
-            <AlertIcon className={styles.errorTitleIcon} />
-            <h3 className={styles.title}>Failed!</h3>
+          <div className={styles.errorBox}>
+            <div className={styles.errorSectionHeader}>
+              <AlertIcon size={16} className={styles.errorTitleIcon} />
+              <h3 className={styles.errorSectionTitle}>Failed</h3>
+            </div>
+            {errorData.errorMessage && errorData.errorMessage !== 'N/A' && (
+              <p className={styles.errorMessageText}>{errorData.errorMessage}</p>
+            )}
           </div>
 
           <CidMetadataBox
             productDescription={errorData.productDescription}
             pid={errorData.pid}
             iid={errorData.iid}
-            cidElement={<span className={styles.badgeFailed}>FAILED</span>}
+            cidElement={<code className={styles.metaCode}>FAILED</code>}
             extraRows={
               <>
                 {errorData.errorCode && errorData.errorCode !== 'N/A' && (
@@ -686,7 +686,7 @@ export default function GetCid() {
                 )}
                 {errorData.errorMessage && errorData.errorMessage !== 'N/A' && (
                   <MetadataRow label="Error Detail">
-                    <span className={styles.errorDetailValue}>{errorData.errorMessage}</span>
+                    <span className={styles.metaValue}>{errorData.errorMessage}</span>
                   </MetadataRow>
                 )}
               </>
@@ -701,36 +701,38 @@ export default function GetCid() {
       )}
 
       {result && result.success && (
-        <div ref={resultRef} className={`${styles.card} ${styles.successCard}`}>
-          <div className={styles.successHeader}>
-            <div className={styles.titleRow}>
-              <SuccessBadgeIcon />
-              <h3 className={styles.title}>Success!</h3>
+        <div ref={resultRef} className={styles.card}>
+          <div className={styles.cidBox}>
+            <div className={styles.cidSectionHeader}>
+              <CheckIcon size={16} className={styles.successTitleIcon} />
+              <h3 className={styles.cidSectionTitle}>Confirmation ID (CID)</h3>
             </div>
-            <span className={styles.headerSeparator} aria-hidden="true">&middot;</span>
-            <span className={styles.cidSectionTitle}>Confirmation ID (CID)</span>
+
+            <div className={styles.cidGrid} data-layout={cidLayout || undefined}>
+              {cidBlocks.map((block) => (
+                <div key={block.label} className={styles.groupItem}>
+                  <span className={styles.cidBlockLabel} aria-hidden="true">
+                    {block.label}
+                  </span>
+                  <button
+                    type="button"
+                    className={`${styles.cidOutputBox} ${copiedKey === `block-${block.label}` ? styles.cidOutputBoxCopied : ''}`}
+                    onClick={() => copyToClipboard(block.value, `block-${block.label}`)}
+                    aria-label={`Block ${block.label}: ${block.value}`}
+                    title={copiedKey === `block-${block.label}` ? 'Copied!' : `Click to copy block ${block.label} (${block.value})`}
+                  >
+                    {copiedKey === `block-${block.label}` ? (
+                      <span className={styles.copiedBadgeText}>Copied!</span>
+                    ) : (
+                      block.value
+                    )}
+                  </button>
+                </div>
+              ))}
+            </div>
           </div>
 
-          <div className={styles.cidGrid} data-layout={cidLayout || undefined}>
-            {cidBlocks.map((block) => (
-              <div key={block.label} className={styles.groupItem}>
-                <button
-                  type="button"
-                  className={`${styles.cidOutputBox} ${copiedKey === `block-${block.label}` ? styles.cidOutputBoxCopied : ''}`}
-                  onClick={() => copyToClipboard(block.value, `block-${block.label}`)}
-                  title={copiedKey === `block-${block.label}` ? 'Copied!' : `Click to copy block ${block.label} (${block.value})`}
-                >
-                  {copiedKey === `block-${block.label}` ? (
-                    <span className={styles.copiedBadgeText}>Copied!</span>
-                  ) : (
-                    block.value
-                  )}
-                </button>
-              </div>
-            ))}
-          </div>
-
-          <div className={styles.copyCidContainer}>
+          <div className={styles.copyCidActions}>
             <button
               type="button"
               className={styles.copyCidButton}
@@ -739,7 +741,7 @@ export default function GetCid() {
               {copiedKey === 'cid' ? (
                 <>
                   <CheckIcon size={15} />
-                  <span>CID Copied!</span>
+                  <span>Copied</span>
                 </>
               ) : (
                 <>
@@ -757,7 +759,7 @@ export default function GetCid() {
               iid={result.iid}
               cidElement={
                 result.cid ? (
-                  <code className={`${styles.metaCode} ${styles.metaCodeSuccess}`}>{dashedCid}</code>
+                  <code className={styles.metaCode}>{dashedCid}</code>
                 ) : null
               }
             />
