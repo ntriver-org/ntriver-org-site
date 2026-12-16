@@ -38,6 +38,10 @@ Applied to both files so it can reveal the hidden security value of a PKey2005 (
 
 Applied to both files so we can use [custom](key-checker#3-the-pidgenxdll-method) pkeyconfig.xrm-ms files.
 
+### Range Overlap Patch
+
+Applied to both files so `pidgenx.dll` can load `pkeyconfig.xrm-ms` files that have overlapping key ranges, such as the latest Windows Vista (6003) PKeyConfig (which fails in unpatched `pidgenx.dll` from Windows 7 onward due to a key range overlap bug in that PKeyConfig).
+
 ---
 
 ### How to patch?
@@ -52,8 +56,8 @@ c81dbd2517f6c062aa3d27ebc3d19d06908eea4943a0c571f56862db19e42964 *pidgenx32origi
 **Patched PidGenX.dll SHA-256 checksums:** (Used in PKeyMaster)
 
 ```
-e28f3fe6e918620433969c1e62f28277552af0b7bcbb6c30e81046042245913b *pidgenx32.dll
-d16f212289fe29c019a6c4e9cebb424aec0255094fd00ccfd3360260be008dd8 *pidgenx64.dll
+0492b456e1cfd8cb82ed68cfebbdae09df40b75be9a22dee41512495a8a9a4c6 *pidgenx32.dll
+81575e8622948119b4348f2b654b56665c18f24bf08f7ab17c65b86eaf5a99d2 *pidgenx64.dll
 ```
 
 You can patch the [original](https://app.box.com/s/jo7rrvwc9adw8kpnckfcwqkttzx6j8oo) files yourself using the following PowerShell command. The result would be an identical file to the one used in PKeyMaster.
@@ -139,6 +143,14 @@ $bytes[587279] = 0x00
 $bytes[587280] = 0x00
 $bytes[587281] = 0x00
 
+# Range overlap patch
+$bytes[63194] = 0x90
+$bytes[63195] = 0x90
+$bytes[63196] = 0x90
+$bytes[63197] = 0x90
+$bytes[63198] = 0x90
+$bytes[63199] = 0x90
+
 [System.IO.File]::WriteAllBytes(".\pidgenx32.dll", $bytes)
 ```
 
@@ -206,6 +218,14 @@ $bytes[106243] = 0xc3
 $bytes[434892] = 0x31
 $bytes[434893] = 0xc0
 $bytes[434894] = 0xc3
+
+# Range overlap patch
+$bytes[49576] = 0x90
+$bytes[49577] = 0x90
+$bytes[49578] = 0x90
+$bytes[49579] = 0x90
+$bytes[49580] = 0x90
+$bytes[49581] = 0x90
 
 [System.IO.File]::WriteAllBytes(".\pidgenx64.dll", $bytes)
 ```

@@ -1,0 +1,171 @@
+---
+sidebar_position: 14
+slug: /pkeymaster/labelid
+title: Label ID Format, Encoding & Decoding - PKeyMaster
+sidebar_label: Label ID
+---
+
+# Label ID
+
+The **Label ID** (`GGGGG-CCC-SSS-SSS`) packs a product key's Group ID and Key ID (Serial) into a 14-digit string. [PKeyMaster](/pkeymaster) encodes it in Key Checker and lets you decode it in ID Checker.
+
+---
+
+## What is Label ID?
+
+- The Label ID combines the **Group ID** (Bink ID) and **Key ID** (Serial) into a fixed-width, dash-separated string.
+- It is often printed on Microsoft product key stickers (for example, `03305-021-471-894` below, where `03305` is the Group ID and `021-471-894` is the Key ID):
+
+![Microsoft Windows 10 Pro OEM product key sticker showing Label ID 03305-021-471-894](../../assets/labelid/labelid-sticker-sample.png)
+
+  Decoding that same `03305-021-471-894` in PKeyMaster's ID Checker:
+
+![PKeyMaster ID Checker decoding Label ID 03305-021-471-894](../../assets/labelid/pkeymaster-id-checker-labelid.png)
+
+- It comes in the following format:
+
+```text
+03305-021-471-894
+\___/ \_________/
+Group   Key ID
+  ID   (Serial)
+```
+
+- It has two main parts:
+  - **Group ID (`GGGGG`)**: 5 zero-padded digits representing the Group ID (0 to 99999).
+  - **Key ID / Serial (`CCC-SSS-SSS`)**: 9 zero-padded digits representing the product key serial number (0 to 999999999), split into three 3-digit groups.
+  - In Pre-Vista products ([PKey980 and PKey986](pkey980-pkey986-keys), Windows 98 through XP and Office 2000 through 2007), the 9-digit Serial was split into **Channel ID (`CCC`)** (`Serial / 1000000`) and **Sequence (`SSS-SSS`)** (`Serial % 1000000`). For example, the Windows XP key `FCKGW-RHQQ2-YXRKT-8TG6W-2B7Q8` (Group ID `46`, Key ID `640000035`) gives Channel ID `640` and Sequence `35`:
+
+```text
+00046-640-000-035
+      \_/ \_____/
+       |     └──── Sequence (35)
+       └────────── Channel ID (640)
+```
+
+  - Starting with **PKey2005** (Windows Vista) and continuing in **PKey2009** (Windows 8 and later), `CCC` is no longer treated as a separate Channel ID. The entire 9-digit `CCC-SSS-SSS` section is a single sequential Key ID (Serial) within the Group ID, while keeping the same dash-separated layout.
+
+| Field | Format | Range |
+| :--- | :---: | :---: |
+| Group ID | `GGGGG` (5 digits) | `0` to `99999` (last 5 digits of `0` to `999999`) |
+| Key ID (Serial) | `CCC-SSS-SSS` (9 digits) | `0` to `999999999` |
+
+---
+
+## Group ID ambiguity and collisions
+
+A 5-digit Group ID in a Label ID does not always map to a single product. When a Group ID can belong to more than one range or key algorithm, PKeyMaster checks each valid range and lists all likely product matches in the output.
+
+### 6-digit Group ID truncation
+
+Because the Label ID format only allocates 5 digits for the Group ID, any 6-digit Group ID (found in PKey2009) larger than `99999` is truncated to its last 5 digits using modulo `100000`:
+
+```powershell
+$labelGroupId = [int]($GroupId % 100000)
+```
+
+For example, the Starter Retail key `D6RD9-D4N8T-RT9QX-YW6YT-FCWWJ` has Group ID `100054` and Key ID `1000024`, which truncates `100054` to `00054` and produces the Label ID `00054-001-000-024`:
+
+| Full Group ID | Encoded in Label ID |
+| :---: | :---: |
+| `3305` | `03305` |
+| `100000` | `00000` |
+| `100054` | `00054` |
+| `100063` | `00063` |
+| `999999` | `99999` |
+
+Known 6-digit Group IDs in PKey2009 only span `100000` to `100063` and `999999`, so when decoding a 5-digit Group ID, `0..63` can also represent `100000..100063` (`100000 + GroupId`) and `99999` can also represent `999999`.
+
+:::info
+
+All 6-digit Group IDs belong to placeholder, preview or test PKey2009 (Windows 8, Office 2013 and later) products, so this overlap does not occur on final retail product stickers.
+
+:::
+
+For example, decoding `00054-001-000-024` in PKeyMaster's ID Checker returns matches for both `PKey2005` (Group ID `54`, Office 2010) and `PKey2009` (Group ID `100054`, Win Next Starter Retail):
+
+![PKeyMaster ID Checker showing multiple matches for ambiguous Label ID 00054-001-000-024](../../assets/labelid/pkeymaster-id-checker-labelid-ambiguous.png)
+
+### Overlapping Group ID ranges
+
+Even without 6-digit truncation, different key algorithms reuse the same Group ID numbers:
+
+1. **Pre-Vista (`PKey980` / `PKey986`)**: `0..137` (`0..63` for `PKey980`, `64..137` for `PKey986`).
+2. **PKey2005**: `0..999` (1-to-3 digit Group IDs).
+3. **PKey2009**: 4 digits and above (`1000+`, plus the 6-digit ranges above, which truncate into `0..63` and `99999`).
+
+:::info
+
+Between `PKey980`/`PKey986` and `PKey2005`, a collision only happens on Group ID `2`, since no other Group ID overlaps between them.
+
+:::
+
+For example, `00002-000-019-999` (Group ID `2`, Key ID `19999`) collides between `PKey980` (Windows 98) and `PKey2005` (Windows Redpill key `6PB3F-HJWFK-X9YD4-8TB7Q-YQ2FB`), so PKeyMaster outputs both:
+
+![PKeyMaster ID Checker showing PKey980 and PKey2005 collision for Label ID 00002-000-019-999](../../assets/labelid/pkeymaster-id-checker-labelid-collision.png)
+
+---
+
+## Encoding Label ID
+
+### Step 1: Validate ranges
+
+- `GroupId` must be between `0` and `999999`.
+- `Serial` must be between `0` and `999999999`.
+
+### Step 2: Truncate Group ID and format
+
+```powershell
+$GroupId = 3305
+$Serial  = 21471894
+
+$labelGroupId = [int]($GroupId % 100000)
+$labelId = "{0:00000}-{1:000-000-000}" -f $labelGroupId, $Serial
+# Output: 03305-021-471-894
+```
+
+For a 6-digit Group ID such as `100054` with Serial `1000024`:
+
+```powershell
+$GroupId = 100054
+$Serial  = 1000024
+
+$labelGroupId = [int]($GroupId % 100000)   # 54
+$labelId = "{0:00000}-{1:000-000-000}" -f $labelGroupId, $Serial
+# Output: 00054-001-000-024
+```
+
+---
+
+## Decoding Label ID
+
+Decoding validates the `GGGGG-CCC-SSS-SSS` pattern, converts the first group to an integer Group ID, and strips the dashes from the remaining 9 digits to get the Key ID (Serial).
+
+```powershell
+$labelId = "03305-021-471-894".Trim()
+
+if ($labelId -match '^(\d{5})-(\d{3}-\d{3}-\d{3})$') {
+    $groupId = [int]$matches[1]
+    $serial  = [long]($matches[2] -replace '-')
+
+    [PSCustomObject]@{
+        LabelId = $labelId
+        GroupId = $groupId
+        Serial  = $serial
+    }
+}
+```
+
+Output:
+
+```text
+LabelId : 03305-021-471-894
+GroupId : 3305
+Serial  : 21471894
+```
+
+---
+
+## Feedback
+
+- Check the [Contact Us](/contact-us) page.

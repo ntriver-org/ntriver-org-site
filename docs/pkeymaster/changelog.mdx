@@ -10,6 +10,80 @@ Release history for [PKeyMaster](/pkeymaster).
 
 ---
 
+## 0.5
+
+#### New features
+
+- Added **ID Checker** to decode and look up:
+  - [Label ID](/pkeymaster/labelid)
+  - [Product ID](/pkeymaster/productid)
+  - [Extended Product ID](/pkeymaster/extendedproductid)
+  - [ActConfig ID](/pkeymaster/actconfigid)
+  - [Activation ID](/pkeymaster/activationid)
+  - [Part Number](/pkeymaster/partnumber)
+- Added product name lookup for [Redeem keys](/pkeymaster/redeem-keys) and **Get CID**.
+- Added `Pre-98` Product ID support and `Windows NT 4.0 (Select)` / `Office 98 & 2001 (Mac) (OEM)` checks in [Mod7 keys](/pkeymaster/mod7-keys).
+- Added a **Merged** CSV export option in **PKeyConfig Reader**.
+- Added manual SPP trusted store file selection in **Key Scanner**.
+- Added scan summaries and combined unique-key exports in **Key Scanner**.
+- Added support for pasting multiple keys and IIDs directly in the GUI.
+- Added a **Cancel** button for batch operations and a **Reset** button in the GUI.
+- Added sleep prevention during batch operations.
+
+#### Improvements
+
+- Reworked **Key Checker** auto mode to skip testing keys against every pkeyconfig file with PidGenX.dll until a match is found; it now checks `PKey980/986` and `PKey2005` against their custom PKeyConfigs and decodes `PKey2009` directly, then matches the decoded Group ID and Key ID in `PKeyConfigsMap.json` to fetch product details directly from that exact pkeyconfig. This brings the following improvements:
+  - Much faster key verification, and the GUI now runs a warm-up key check at startup to preload `PidGenX.dll`, modules, JSON, and XML files into a persistent background runspace, which makes checks even faster.
+  - Supports checking blacklisted keys (such as `BYVMB-MHQ43-86BR8-FWHBJ-3VCK8`) and shows that the range is blocked instead of failing.
+  - Supports verifying keys that `pidgenx.dll` refuses to check due to unusual key types like `BSID` (such as `HXM3Y-96PVR-KGGP7-76PH9-8BRCJ`).
+- [Patched](/pkeymaster/pidgenx.dll#range-overlap-patch) PidGenX.dll to handle the key range overlap bug in the updated Windows Vista (6003) PKeyConfig.
+- Changed CID lookup to try **Visual API** first with **Batch API** fallback.
+- Added Mod-7 IID checks, and formatted CIDs with dashes for better readability.
+- Improved 5x5 key and IID extraction for spaced and non-dashed inputs.
+- Removed the file size limit in **Key Scanner** by reading files in chunks.
+- Allowed checking **Redeem Status** for all key types.
+- Added redeem note details from the Signup API in **Redeem Status**.
+- Added randomized PID (`IsRandomized`) and blacklisted key (`IsValid`) details from pkeyconfig in **Key Checker**.
+- Reordered **Key Checker** results for better readability.
+- Added disallowed character and length details for invalid 5x5 keys in **Key Checker**.
+- Used separate persistent runspaces per tab in the GUI so different tabs can run tasks at the same time.
+- Converted helper scripts to PowerShell modules instead of dot-sourcing them.
+- Added **PowerShell 7** (`pwsh`) compatibility.
+- Fixed an issue where IDs with no key ranges were not exported in **PKeyConfig Reader**.
+- Added an error message when running on **WinPE** due to partial .NET support.
+- Various other fixes and improvements.
+
+#### PKeyConfig updates
+
+- Added pkeyconfigs for:
+  - 6003 - Windows Vista - Server 2008
+  - RDS CALs (Server 2008 to 2025)
+  - [Windows Redpill](https://devblogs.microsoft.com/oldnewthing/20250527-00/?p=111220/) (`6PB3F-HJWFK-X9YD4-8TB7Q-YQ2FB`)
+  - Games (Flight Simulator X Acceleration, Gears of War, Halo 2 for Windows Vista, Shadowrun)
+  - Office 2010 / 2013 / 2019-2021 Beta and Office 2016 Beta KMS Host
+  - Visual Studio 11 Beta / Dev Preview and Visual Studio 2019 RC
+  - SQL Server 2016 / 2017 / 2019 / 2022 / 2025 Beta
+  - System Center - DPM 2010 - Retail
+  - System Center - DPM 2010 - VL
+  - System Center - SCE 2010 - OEM
+  - System Center - SCE 2010 - Retail
+  - System Center - SCE 2010 - VL
+  - System Center - SCE 2010 wSQL - OEM
+  - System Center - SCE 2010 wSQL - Retail
+  - System Center - SCE 2010 wSQL - VL
+  - System Center - SM 2010 - OM 2007 R2 and Later
+  - System Center - VMM 2008 R2 - Retail
+  - System Center - VMM 2008 R2 - VL
+  - System Center - VMM-DPM-EP-AC-OM-SM-ORCH-CM 2012 and Later
+- Updated pkeyconfigs for:
+  - **Windows 10 22H2** (New ESU IDs for Enterprise LTSC 2021) (2026-10-13)
+
+**Note**: Also added a web-based online [Get CID](/web-tools/get-cid) tool with OCR and API support.
+
+Thanks a lot to **Naomi** for the great help in figuring out various edge cases.
+
+---
+
 ## 0.4
 
 - Added support for checking [Redeem keys](/pkeymaster/redeem-keys). Thanks to [Ex Pert](https://discord.com/users/823639098098319381) for sharing the keys and info.

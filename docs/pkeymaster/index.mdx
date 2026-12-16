@@ -70,7 +70,7 @@ irm https://get.ntriver.org/pkeymaster | iex
 4. That's all.
 </div>
 
-**Need help**? [Contact us](https://discord.gg/476fzQ3mV3).
+**Need help**? [Contact us](/contact-us).
 
 :::note[Important Notes]
 
@@ -85,21 +85,23 @@ irm https://get.ntriver.org/pkeymaster | iex
 ## Screenshots
 
 <Carousel images={[
-  { src: require('./assets/pkeymaster-keychecker.png').default, caption: 'Key Checker', alt: 'PKeyMaster Key Checker validating a product key' },
-  { src: require('./assets/pkeymaster-keychecker-pre-vista.png').default, caption: 'Key Checker (Pre-Vista)', alt: 'PKeyMaster Key Checker validating a pre-Vista product key' },
-  { src: require('./assets/pkeymaster-keychecker-pre-98.png').default, caption: 'Key Checker (Pre-98)', alt: 'PKeyMaster Key Checker validating a pre-Windows 98 product key' },
-  { src: require('./assets/pkeymaster-keychecker-redeem-key.png').default, caption: 'Key Checker (Redeem Key)', alt: 'PKeyMaster Key Checker checking a Microsoft redeem key' },
-  { src: require('./assets/pkeymaster-iid-cid.png').default, caption: 'IID / CID', alt: 'PKeyMaster IID and CID retrieval screenshot' },
-  { src: require('./assets/pkeymaster-trusted-store.png').default, caption: 'Trusted Store Scan', alt: 'PKeyMaster Trusted Store scan screenshot' },
-  { src: require('./assets/pkeymaster-registry-scan.png').default, caption: 'Registry Scan', alt: 'PKeyMaster Registry Scan screenshot' },
-  { src: require('./assets/pkeymaster-detailed-logs.png').default, caption: 'Detailed Logs', alt: 'PKeyMaster Detailed Logs output screenshot' },
-  { src: require('./assets/pkeymaster-about.png').default, caption: 'Help/About', alt: 'PKeyMaster Help and About screen' },
+  { src: require('./assets/index/pkeymaster-keychecker.png').default, caption: 'Key Checker', alt: 'PKeyMaster Key Checker validating a product key' },
+  { src: require('./assets/index/pkeymaster-keychecker-pre-vista.png').default, caption: 'Key Checker (Pre-Vista)', alt: 'PKeyMaster Key Checker validating a pre-Vista product key' },
+  { src: require('./assets/index/pkeymaster-keychecker-pre-98.png').default, caption: 'Key Checker (Pre-98)', alt: 'PKeyMaster Key Checker validating a pre-Windows 98 product key' },
+  { src: require('./assets/index/pkeymaster-keychecker-redeem-key.png').default, caption: 'Key Checker (Redeem Key)', alt: 'PKeyMaster Key Checker checking a Microsoft redeem key' },
+  { src: require('./assets/index/pkeymaster-id-checker.png').default, caption: 'ID Checker', alt: 'PKeyMaster ID Checker decoding a Product ID' },
+  { src: require('./assets/index/pkeymaster-cid-tool.png').default, caption: 'CID Tool', alt: 'PKeyMaster CID Tool retrieving a Confirmation ID' },
+  { src: require('./assets/index/pkeymaster-pkeyconfig-reader.png').default, caption: 'PKeyConfig Reader', alt: 'PKeyMaster PKeyConfig Reader exporting PKeyConfig files to CSV' },
+  { src: require('./assets/index/pkeymaster-trusted-store.png').default, caption: 'Trusted Store Scan', alt: 'PKeyMaster Trusted Store scan screenshot' },
+  { src: require('./assets/index/pkeymaster-registry-scan.png').default, caption: 'Registry Scan', alt: 'PKeyMaster Registry Scan screenshot' },
+  { src: require('./assets/index/pkeymaster-file-scan.png').default, caption: 'File Key Scan', alt: 'PKeyMaster Key Scanner finding keys in a DLL file' },
+  { src: require('./assets/index/pkeymaster-about.png').default, caption: 'About', alt: 'PKeyMaster About screen' },
 ]} />
 
 ## PKeyMaster Latest Release
 
-**Latest version**: 0.4  
-**Release date**: 06-October-2026  
+**Latest version**: 0.5  
+**Release date**: 16-December-2026  
 **Git Mirrors**:  [GitHub](https://github.com/ntriver-org/PKeyMaster) / [Codeberg](https://codeberg.org/ntriver-org/PKeyMaster) / [Tangled](https://tangled.org/windowsaddict.ntriver.org/PKeyMaster)
 
 ---
@@ -107,15 +109,16 @@ irm https://get.ntriver.org/pkeymaster | iex
 ## Features
 
 - **Key Validation**: Validates Microsoft product keys (Windows, Office, VS, etc) from Windows 95 era to the latest releases.
+- **ID Checker**: Decodes and looks up Label ID, Product ID, Extended PID, ActConfig ID, Activation ID, and Part Number.
 - **PKeyConfigsMap**: A large collection of PKeyConfigs and a smart map to quickly search keys.
 - **Key Certification**: Verifies key certification status via `SLCertifyProduct` API.
 - **Key Activation**: Activates keys using `SLActivateProduct` API.
-- **Redeem Status**: Checks redeem key status using `OLSC` API.
+- **Redeem Status**: Checks redeem key status using `OLSC` API and resolves product names.
 - **MAK Count**: Retrieves remaining MAK activation count.
 - **Installation ID (IID)**: Generates IID using `PidGenX.dll`.
-- **Confirmation ID (CID)**: Retrieves CID via the Batch API, with fallback to the Visual API.
+- **Confirmation ID (CID)**: Retrieves CID via the Visual API, with fallback to the Batch API.
 - **Phone Activation (CID)**: Retrieves and deposits CID for eligible products.
-- **PKeyConfig Reader**: Reads and exports PKeyConfig data to CSV.
+- **PKeyConfig Reader**: Reads and exports PKeyConfig data to CSV (with merged CSV support).
 - **Key Scanning**: Finds product keys in text and binary files.
 - **Digital Product ID Scanning**: Detects and reads Digital Product ID blobs in files.
 - **Key Retrieval**: Retrieves Windows and Office keys from the trusted store, registry, and MSDM (BIOS/UEFI).

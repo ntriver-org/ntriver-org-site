@@ -14,14 +14,20 @@ The **Redeem Status** option in [PKeyMaster](/pkeymaster) lets you check the sta
 ## What are redeem keys?
 
 - Redeem keys are also known as PIN keys, redeem codes, prepaid codes, gift cards, tokens, and product keys.
-- They come in the standard 25-character (5x5) format and include both numbers and letters. They do not include the characters `A, E, I, O, U, L, S, 0, 1, or 5`.
-- Algorithmically, they come in the following two formats:
-  - [PKey2009](/pkeymaster/pkey2009-keys)
-  - An unknown algorithm whose keys contain a `Z` character at the end.
 - They are used across a wide variety of Microsoft products, such as Xbox, Microsoft Office, Dynamics, Copilot, Power BI, etc.
 - They are typically sold through the Microsoft Store, Amazon, Walmart, local electronics shops, and similar retailers.
 - Redeem keys have no value until they are activated by the retailer at the point of sale. They also come with a validity period, and if you don't redeem the key within that period, it will expire.
 - They are redeemed on a Microsoft account. Once redeemed (linked), they can't be transferred to another account.
+
+---
+
+## Redeem key formats
+
+- Redeem keys come in the standard 25-character (5x5) format and include both numbers and letters. They do not include the characters `A, E, I, O, U, L, S, 0, 1, or 5`.
+- Algorithmically, they come in **[PKey980 / PKey986](/pkeymaster/pkey980-pkey986-keys)**, **PKey2005**, and **[PKey2009](/pkeymaster/pkey2009-keys)** formats.
+- Some redeem keys are randomly generated:
+  - Older versions of these keys may not contain `Z` at the end.
+  - Newer versions end with `Z`.
 
 ---
 
@@ -65,7 +71,7 @@ User-Agent: Microsoft Office/16.0 (Windows NT 10.0; Microsoft Excel 16.0.20520; 
 Host: licensing.m365.svc.cloud.microsoft
 ```
 
-### Sample response (Valid key)
+### Sample response (Valid)
 
 ```json
 {
@@ -89,7 +95,7 @@ Host: licensing.m365.svc.cloud.microsoft
 }
 ```
 
-### Sample response (Scrapped key)
+### Sample response (Expired or already redeemed)
 
 ```json
 {
@@ -113,7 +119,7 @@ Host: licensing.m365.svc.cloud.microsoft
 }
 ```
 
-### Sample response (Invalid format)
+### Sample response (Invalid key format)
 
 ```json
 {
@@ -129,27 +135,44 @@ Host: licensing.m365.svc.cloud.microsoft
 
 ## Redeem key validation results
 
-| Result Field | Has PKPN | Status  |
+| Result Field | Has PKPN | Status |
 | :--- | :--- | :--- |
-| `Valid` | Yes | Key can be redeemed |
-| `Used` | Yes | Key already redeemed |
-| `InvalidToken` | Yes | Scrapped redeem key (Validity expired) |
+| `Valid` | Yes | Valid (key can be redeemed) |
+| `Used` | Yes | Already redeemed |
+| `InvalidToken` | Yes | Expired or already redeemed |
 | `InvalidToken` | No | Not a redeem key |
 | `InvalidFormat` | No | Invalid key format |
 
 ---
 
+## Product name resolution
+
+When the OLSC response includes a `Pkpn` (Product Key Part Number), PKeyMaster resolves the product name in three steps:
+
+1. **Store Catalog, Title ID DB, and Retail SKU prefixes**:
+   - **Store product ID** (12-char alphanumeric, e.g. `9NT30FM6PVWS/0010`): `GET https://displaycatalog.mp.microsoft.com/v7.0/products/9NT30FM6PVWS?market=US&languages=en-us`
+   - **Legacy token / Store DLC GUID** (e.g. `X21-75511` or 36-char GUID): `GET https://displaycatalog.mp.microsoft.com/v7.0/products/lookup?alternateId=LegacyTokenIdentifier&value=X21-75511&market=US&languages=en-us`
+   - **Legacy Xbox 360 Title ID** (last 8 hex chars of an unmatched GUID, or upper 32 bits of a 64-bit decimal `Pkpn`): `GET https://dbox.tools/api/title_ids/{id}` (`FFFE07D1` maps directly to `Xbox LIVE`)
+   - **Retail SKU prefixes**: `UGP-` (Xbox Game Pass Ultimate), `GPS-` (Xbox Game Pass Premium), `XGP-` (Xbox Game Pass for Console), `PGP-` (PC Game Pass), `GLD-` (Xbox Live Gold), `MCT-` (Minecraft Realms Plus), `LPI-` (Minecraft Marketplace Pass).
+2. **Microsoft 365 Business Signup API**:
+   - If still unresolved, `POST https://signup.microsoft.com/api/signupservice/validatePrepaidKeys?culture=en-us&api-version=1` with `{"keys":["<KEY>"]}` to read `prepaidKeysDescriptionResult.description` (or `tokenValidationMessage` as a note).
+3. **Local `PKeyConfigs` fallback**:
+   - Searches local `PKeyConfigs` by `ActivationId` (when `Acid` is not `99999999-9999-9999-9999-999999999999`) or by `PartNumber` (when `Pkpn` has a `*-*` format like `X21-75518`).
+
+:::info
+
+`dbox.tools` is a third-party database used only for legacy Xbox 360 Title IDs that Microsoft no longer lists in its Store catalog. Only public Title IDs are sent, and the JSON response is read solely for the title name.
+
+:::
+
+---
+
 ## Detection in PKeyMaster
 
-You can view the status of a redeem key by enabling the checkbox named `Redeem Status`. As noted above, redeem keys come in two formats:
-- [PKey2009](/pkeymaster/pkey2009-keys) algorithm
-- An unknown algorithm whose keys contain a `Z` character at the end
+Enable the **Redeem Status** checkbox in Key Checker to query the [OLSC API](#sample-request) and resolve the product name.
 
-Redeem keys are generally different from traditional product keys, so they typically won't match any `pkeyconfig` profile.
-However, Microsoft Office `ltPIN` EULA keys are redeem keys that are referenced in pkeyconfigs.
-Some other Office key types can also be hybrid, meaning they function as traditional product keys but can additionally be redeemed as redeem keys.
-
-When the **Redeem Status** option is enabled, PKeyMaster queries the [OLSC API](#sample-request) to check the redeem status for PKey2009 keys (excluding Volume, OEM, and Eval) and keys ending in `Z`.
+- Redeem keys usually do not match any `pkeyconfig` profile, though some (such as Office `ltPIN` EULA keys, SharePoint, Exchange Server, or hybrid Office keys) appear in `pkeyconfig` as well.
+- When **Redeem Status** is unchecked, PKeyMaster suggests enabling it if a key has no profile match, uses `ltPIN`, or has Group ID `28`.
 
 ---
 
@@ -168,32 +191,23 @@ When the **Redeem Status** option is enabled, PKeyMaster queries the [OLSC API](
     - Power BI
     - Xbox
     - Microsoft Store
-    - and more
+    - **and more**
 
 ---
 
 ## Sample check in PKeyMaster
 
-Here is an example output when checking a PKey2009 redeem key in Key Checker with the **Redeem Status** option enabled.
+- **Office redeem key** (`399V4-XXKJY-RDFD2-FC9MD-Y2TYZ`):
 
-```
-Checking Key: RJN2W-8D6XY-V3BVP-HR4TC-2DM2V
+![PKeyMaster Key Checker checking Office redeem key 399V4-XXKJY-RDFD2-FC9MD-Y2TYZ](../assets/redeem-keys/pkeymaster-redeem-office.png)
 
-Product Key       : RJN2W-8D6XY-V3BVP-HR4TC-2DM2V
-Result            : This key is valid with no profile match. It may be a redeem key.
-Algorithm ID      : msft:rm/algorithm/pkey/2009
-Group ID          : 4005 (0xFA5)
-Key ID            : 95078250 (0x5AAC76A)
-Security          : 7647201539136661 (0x1B2B16DB441C95)
-PKey2009 Extra    : 0
-Upgrade Key       : No
+- **PKey2009 redeem key** (`BG687-N23Y6-BJ37D-V7RRM-WHT74`):
 
-Redeem Key Status : Key already redeemed
-Redeem Acid       : 7FE09EEF-5EED-4733-9A60-D7019DF11CAC
-Redeem GroupId    : 1
-Redeem Pkpn       : X21-75518
-Query Time        : 3.015 s
-```
+![PKeyMaster Key Checker checking PKey2009 redeem key BG687-N23Y6-BJ37D-V7RRM-WHT74](../assets/redeem-keys/pkeymaster-redeem-pkey2009-dbox.png)
+
+- **Modern Xbox redeem key** (`426MD-23CDW-C9KW7-THKYV-CVKFZ`):
+
+![PKeyMaster Key Checker checking Store redeem key 426MD-23CDW-C9KW7-THKYV-CVKFZ](../assets/redeem-keys/pkeymaster-redeem-store.png)
 
 ---
 

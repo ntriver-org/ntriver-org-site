@@ -7,58 +7,103 @@ sidebar_label: Decode Mod7 Keys
 
 # Decode Mod7 Keys
 
-**Mod7** is the algorithm used for pre-Windows 98 era Microsoft product keys, such as Windows 95, Windows NT 4.0, and Office 95/97. [PKeyMaster](/pkeymaster) uses these rules in [Key Checker](key-checker) to validate and match legacy retail and OEM keys.
+**Mod7** is the checksum used for pre-Windows 98 era Microsoft product keys, such as Windows 95, Windows NT 4.0, and Office 95/97. [PKeyMaster](/pkeymaster) uses these rules in Key Checker to validate and match legacy retail and OEM keys.
 
 ---
 
 ## What are Mod7 keys?
 
-- Mod7 algorithm was used for pre-Windows 98 era product keys.
-- The algorithm is very simple and fast to check. It was not intended to be secure, it was intended to make it a bit harder to generate random keys that work.
-- Mod7 algorithm was used for following products:
+- Mod7 checks were used for pre-Windows 98 era product keys.
+- The check is very simple and fast to run. It was not intended to be secure, it was intended to make it a bit harder to generate random keys that work.
+- Mod7 checks were used for following products:
   - Windows 95
   - Windows NT 4.0
   - Office 95
   - Office 97
-  - Office 98 Retail (Mac)
-  - Office 2001 Retail (Mac)
+  - Office 98 (Mac)
+  - Office 2001 (Mac)
+- For how these keys map to 23-character Product IDs (`MMMMM-CCC-SSSSSSM-RRRRR` and `MMMMM-OEM-SSSSSSM-RRRRR`), see [Product ID](ids/productid.mdx#pre-98).
 
 ---
 
-## How does it work?
+## Mod7 check methods
 
-Pre-Windows 98 era keys used a very simple Mod7 algorithm for their product keys. Gurney wrote a detailed [article](https://gurney.dev/posts/mod7/) on this.
-I tested the logic for Office 95/97 OEM keys and added them to the script. Office 98/2001 OEM for Mac has not been tested and is not included here.
+Microsoft used two slightly different Mod7 checks across these products:
 
-To easily understand the logic, here is a summary table.
+1. **Mod7 check digit**:
+   - Formula: `7th digit = 7 - (sum(first 6 digits) % 7)`
+   - Because `sum % 7` is `0` to `6`, the 7th digit is always `1` to `7` (it rejects `0`, `8`, and `9`) and also satisfies the 7-digit sum check.
+2. **Mod7 digit-sum check**:
+   - Formula: `sum(all 7 digits) % 7 == 0`
+   - Allows `0`, `8`, and `9` as the 7th digit whenever the total sum is divisible by `7` (for example, `0000068` -> `14 % 7 = 0`).
 
-### Summary Table
+---
 
-| Key Type               | Format                    | Common Rules                                                                                                                                      | Product / Edition                                                                      | Specific Rules                                                                                                                                                              |
-| :--------------------- | :------------------------ | :------------------------------------------------------------------------------------------------------------------------------------------------ | :------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **10-Digit CD retail** | `XXX-XXXXXXX`             | 2nd segment (`XXXXXXX`): Sum of digits divisible by 7                                                                                             | **- Windows 95 Retail**                                                                | 1st segment: `000` to `998`, excludes blacklisted (`333`, `444`, `555`, `666`, `777`, `888`, `999`), can contain letters                                                    |
-|                        |                           |                                                                                                                                                   | **- Windows NT 4.0 Retail**                                                            | 1st segment: `000` to `998`, numeric, excludes blacklisted (`333`, `444`, `555`, `666`, `777`, `888`, `999`). <br/><br/> 2nd segment: last digit cannot be `0`, `8`, or `9` |
-|                        |                           |                                                                                                                                                   | **- Office 95 Retail <br/> - Office 98 Retail (Mac) <br/> - Office 2001 Retail (Mac)** | 1st segment: `000` to `999`, numeric                                                                                                                                        |
-| **11-Digit CD retail** | `XXXX-XXXXXXX`            | 1st segment (`XXXX`): `0001` to `9991`, 4th digit = (3rd digit + 1 or 2) mod 10. <br/><br/> 2nd segment (`XXXXXXX`): Sum of digits divisible by 7 | **- Office 97 Retail**                                                                 | None                                                                                                                                                                        |
-| **OEM key**            | `XXXXX-OEM-XXXXXXX-XXXXX` | 3rd segment (`XXXXXXX`): Sum of digits divisible by 7. <br/><br/> 4th segment (`XXXXX`): Random numeric digits                                    | **- Windows 95 OEM**                                                                   | 1st segment: Julian day `001`-`366`, year `95`-`02`. <br/><br/> 3rd segment: 1st digit must be `0`, last digit cannot be `0`, `8`, or `9`                                   |
-|                        |                           |                                                                                                                                                   | **- Windows NT 4.0 OEM**                                                               | 1st segment: Julian day `001`-`366`, year `95`-`03`. <br/><br/> 3rd segment: 1st digit must be `0`, last digit cannot be `0`, `8`, or `9`                                   |
-|                        |                           |                                                                                                                                                   | **- Office 95 OEM <br/> - Office 97 OEM**                                              | 1st segment: Random numeric digits                                                                                                                                          |
+## Key formats
+
+:::info
+
+In Pre-98 Microsoft setup code (such as Windows NT 4.0 and Office 95/97), these fields had slightly different names:
+
+- `MMMMM`: Called **RPC** (later **MPC**).
+- `CCC`: Called **Site** (or **Site Code**). PKeyMaster labels it **Channel ID** to stay consistent with XP-era (`PKey980` / `PKey986`) products.
+- `SSSSSSM`: Called **Serial** (6-digit serial + Mod7 check digit). PKeyMaster labels the 6-digit value **Sequence** for the same consistency.
+
+:::
+
+### 10-Digit CD Key
+
+- **Format**: `CCC-SSSSSSM`
+- **Common rule**: `SSSSSSM` (2nd segment) uses the **Mod7 digit-sum check**.
+
+| Product / Edition | Specific Rules |
+| :--- | :--- |
+| **Windows 95 (Retail)** | `CCC`: Any 3 characters (can contain letters), excludes blacklisted (`333`, `444`, `555`, `666`, `777`, `888`, `999`) |
+| **Windows NT 4.0 (Retail / Select)** | `CCC`: `000` to `999`, numeric, excludes blacklisted (`333`, `444`, `555`, `666`, `777`, `888`, `999`). `270` is **Select**; all other valid values are **Retail**. <br/><br/> `SSSSSSM`: Mod7 check digit |
+| **Office 95 (Retail)** | `CCC`: `000` to `999`, numeric |
+| **Office 98 (Mac) (Retail)** <br/> **Office 2001 (Mac) (Retail)** | `CCC`: `000` to `999`, numeric. <br/><br/> `SSSSSSM`: Mod7 check digit |
+
+---
+
+### 11-Digit CD Key
+
+- **Format**: `CCCD-SSSSSSM`
+- **Common rules**:
+  - `CCCD` (1st segment): 4 numeric digits (for example, `9623` in `9623-7915166`). The 4th digit (`D`, `3`) must be `1` or `2` higher than the 3rd digit (`2`), wrapping around after `9` (so `9` wraps to `0` or `1`). Here `2 + 1 = 3`, which is valid, and the first 3 digits (`962`) form the Channel ID.
+  - `SSSSSSM` (2nd segment): **Mod7 digit-sum check**.
+
+| Product / Edition | Specific Rules |
+| :--- | :--- |
+| **Office 97 (Retail)** | None (`CCC` forms the Channel ID) |
+
+---
+
+### OEM Product ID (Key)
+
+- **Format**: `MMMMM-OEM-SSSSSSM-RRRRR` (or `DDDYY` instead of `MMMMM`)
+- **Common rules**:
+  - `MMMMM` (1st segment): 5 numeric digits (or Julian date `DDDYY` for Windows 95 / NT 4.0).
+  - `SSSSSSM` (3rd segment): **Mod7 digit-sum check**.
+  - `RRRRR` (4th segment): Random numeric digits.
+
+| Product / Edition | Specific Rules |
+| :--- | :--- |
+| **Windows 95 (OEM)** | `DDDYY`: Julian day `001`-`366`, year `95`-`02`. <br/><br/> `SSSSSSM`: 1st digit must be `0`, Mod7 check digit |
+| **Windows NT 4.0 (OEM)** | `DDDYY`: Julian day `001`-`366`, year `95`-`03`. <br/><br/> `SSSSSSM`: 1st digit must be `0`, Mod7 check digit |
+| **Office 95 (OEM)** <br/> **Office 97 (OEM)** | `MMMMM`: Any 5 numeric digits (`00000` to `99999`) |
+| **Office 98 (Mac) (OEM)** <br/> **Office 2001 (Mac) (OEM)** | `MMMMM`: Any 5 numeric digits (`00000` to `99999`). <br/><br/> `SSSSSSM`: Mod7 check digit |
 
 ---
 
 ## Sample check in PKeyMaster
 
-```
-Checking Key: 27497-OEM-0025347-80387
+- **Retail CD Key** (`9623-7915166`, Office 97 Retail):
 
-Product Key       : 27497-OEM-0025347-80387
-Result            : Valid
-Product Match     : Windows 95 OEM
-Product Match     : Windows NT 4.0 OEM
-Product Match     : Office 95 OEM
-Product Match     : Office 97 OEM
-Query Time        : 0.011 s
-```
+![PKeyMaster Key Checker validating Office 97 Retail key 9623-7915166](../assets/mod7-keys/pkeymaster-mod7-retail.png)
+
+- **OEM Product ID (Key)** (`24796-OEM-0014736-66386`):
+
+![PKeyMaster Key Checker validating OEM key 24796-OEM-0014736-66386](../assets/mod7-keys/pkeymaster-mod7-oem.png)
 
 ---
 

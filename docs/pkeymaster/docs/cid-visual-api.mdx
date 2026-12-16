@@ -7,7 +7,7 @@ sidebar_label: Confirmation ID (Visual API)
 
 # Confirmation ID (Visual API)
 
-The **Confirmation ID (Visual API)** option in [PKeyMaster](/pkeymaster) lets you get a Confirmation ID (CID) from Microsoft's `VisualSupport` endpoint without login or captcha, using an IID or just a product key. Use it for Windows XP / Office XP and later when a key hits its online activation limit, or as a fallback for [CID Batch API](cid-batch-api).
+The **Confirmation ID (Visual API)** option in [PKeyMaster](/pkeymaster) lets you get a Confirmation ID (CID) from Microsoft's `VisualSupport` endpoint without login or captcha, using an IID or just a product key. Use it for Windows XP / Office XP and later when a key hits its online activation limit; if it fails, PKeyMaster falls back to the [CID Batch API](cid-batch-api).
 
 ---
 
@@ -15,9 +15,10 @@ The **Confirmation ID (Visual API)** option in [PKeyMaster](/pkeymaster) lets yo
 
 - The Confirmation ID (Visual API) option retrieves a CID from Microsoft's `VisualSupport` endpoint using an Installation ID (IID).
 - You can get a CID manually at https://visualsupport.microsoft.com/ by signing in with your Microsoft account, but the script lets you get a CID without login or captcha, and even without an IID (just a key). It also supports batch mode checks and CSV export.
-- The script automatically falls back to the CID Visual API method when CID cannot be retrieved from Batch API method.
+- If the CID cannot be retrieved via the Visual API, the script automatically falls back to the Batch API method.
 - This option works for Windows XP / Office XP and later keys and IIDs.
-- The IID can be obtained from PidGenX.dll during key checking, or provided manually.
+- The IID can be obtained from PidGenX.dll during key checking, or provided manually (dashed, spaced, or continuous digits).
+- Before querying the API, the script validates the IID length (`50`, `54`, or `63` digits) and Mod-7 checksum, and formats the returned CID with dashes for readability.
 - The CID can be used to activate Windows / Office products when a key's online activation limit has been reached, though activation via CID is not unlimited either.
 - This option consumes an activation slot.
 
@@ -143,7 +144,7 @@ Yes.
 
 - Only Windows / Office product keys that have a phone license are supported.
 - Key types such as `PGS:TB`, `Retail:TB:Eval`, `Retail:TB:Sub`, `ltPIN EULA`, etc. are not supported.
-- IID lengths of 50, 54, and 63 digits are supported. Some products use a 59-digit IID; while the script accepts it, it is currently not supported by the VisualSupport API.
+- IID lengths of 50, 54, and 63 digits are supported (59-digit IIDs are rejected because the VisualSupport API does not support them).
 
 ---
 

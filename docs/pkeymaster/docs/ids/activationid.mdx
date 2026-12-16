@@ -1,0 +1,43 @@
+---
+sidebar_position: 18
+slug: /pkeymaster/activationid
+title: Activation ID (SKU GUID) Lookup - PKeyMaster
+sidebar_label: Activation ID
+---
+
+# Activation ID
+
+The **Activation ID** (also called the SKU ID) is a GUID that uniquely identifies a specific Microsoft product edition and license channel inside a `pkeyconfig.xrm-ms` file. [PKeyMaster](/pkeymaster) displays it in Key Checker and lets you look it up directly in ID Checker.
+
+---
+
+## What is Activation ID?
+
+- It is a standard GUID (`8-4-4-4-12` hexadecimal format, such as `df96023b-dcd9-4be2-afa0-c6c871159ebe`) assigned to each `Configuration` entry in `pkeyconfig.xrm-ms`.
+- Windows and Office store it in [DigitalProductId4](digitalproductid) and embed it inside [ActConfig ID](actconfigid) when talking to Microsoft licensing servers.
+- Applies to Windows Vista, Office 2010, and all newer products that use `pkeyconfig.xrm-ms`.
+
+---
+
+## How PKeyMaster looks it up
+
+1. **Local `PKeyConfigs` lookup**: Searches non-custom `pkeyconfig` files for a matching `ActivationId` and returns full details (`Profile`, `Description`, `Edition`, `Key Type`, `Algorithm ID`, and `Source: PKeyConfigs`).
+2. **Microsoft Store API fallback**: If not found locally, queries `https://displaycatalog.mp.microsoft.com/v7.0/products/lookup?alternateId=LegacyTokenIdentifier&value=<ActivationId>&market=US&languages=en-us` and returns `Product Name` with `Source: Store API`.
+
+---
+
+## Sample check in PKeyMaster
+
+- **Windows Activation ID** (`df96023b-dcd9-4be2-afa0-c6c871159ebe`):
+
+![PKeyMaster ID Checker looking up Windows Activation ID df96023b-dcd9-4be2-afa0-c6c871159ebe](../../assets/activationid/pkeymaster-id-checker-activationid-windows.png)
+
+- **Office Activation ID** (`ACD4ECCB-FF89-4E6A-9350-D2D56276EC69`):
+
+![PKeyMaster ID Checker looking up Office Activation ID ACD4ECCB-FF89-4E6A-9350-D2D56276EC69](../../assets/activationid/pkeymaster-id-checker-activationid-office.png)
+
+---
+
+## Feedback
+
+- Check the [Contact Us](/contact-us) page.

@@ -20,12 +20,13 @@ The **Scan Keys** options in [PKeyMaster](/pkeymaster) let you find and recover 
 
 ## Scan Keys in Files
 
-Scans a single file or an entire folder for 5x5 product keys. It reads each file's raw bytes, then extracts all unique keys matching the 5x5 format via regex. Files larger than 100 MB are skipped.
+Scans a single file or an entire folder for 5x5 product keys. It streams each file's raw bytes in 8 MB chunks, then extracts all unique keys matching the 5x5 format (dashed, spaced/custom-separated, or continuous 25-character strings, including redeem keys ending in `Z`) via regex.
 
 - Supports scanning a single file or an entire folder.
-- Supports a Recurse option to include subdirectories when scanning a folder.
-- Supports a Filter option to limit scanning to specific file types (e.g. `*.txt`, `*.ini`). The default filter is `*.ini,*.txt,*.xml,*.exe,*.dll`.
-- Supports a Logs option to save found keys.
+- Supports a **Recurse** option to include subdirectories when scanning a folder.
+- Supports a **Filter** option to limit scanning to specific file types (e.g. `*.txt`, `*.ini`). The default filter is `*.ini,*.txt,*.xml,*.exe,*.dll` (or `*.dat,*.C7483456-A289-439d-8115-601632D005A0` when scanning offline trusted store files).
+- Displays a **Scan Summary** with `Files Scanned`, `Files With Keys`, `Total Keys`, and `Unique Keys`.
+- Supports a **Logs** option to save found keys per file, plus `_AllKeys.txt` and `_UniqueKeys.txt` when scanning a folder.
 
 ### Windows files with keys
 
@@ -181,10 +182,16 @@ Scanning, please wait...
 
 --------------------------------------------------------------------------------
 
-Files scanned      : 3
-Files with DPIDs   : 3
-Total DPIDs        : 3
-Time               : 0.174 s
+Scan Summary
+--------------------------------------------------------------------------------
+Folder            : C:\Users\Home\Desktop\PKeyMaster-Logs\KeyChecker\2026-06-19_12-42-35_649
+Recurse           : Yes
+Filter            : *.reg, *.bin
+DPIDs Found       : Yes
+Files Scanned     : 3
+Files With DPIDs  : 3
+Total DPIDs       : 3
+Time              : 0.174 s
 ```
 
 ---
@@ -196,6 +203,7 @@ Scans the Windows registry for [Digital Product ID (DPID)](digitalproductid) bin
 - **Get Windows Keys From Registry**: scans `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion`, `HKLM\SOFTWARE\Microsoft\Internet Explorer\Registration`, their `WOW6432Node` equivalents, and `HKLM\SYSTEM\WPA` on Windows XP/2003.
 - **Get Office Keys From Registry**: scans `HKLM\SOFTWARE\Microsoft\Office` and `WOW6432Node` equivalents (MSI-based Office installations only).
 - **Get Other Product Keys From Registry**: scans all remaining HKLM paths, excluding the Windows and Office paths above for products such as **SQL Server**.
+- Displays a **Scan Summary** at the end showing `Total DPIDs`, `Unique Keys`, and each unique key with its `Edition` and `Key Type`.
 
 ### Example
 
@@ -232,11 +240,20 @@ EULA              : Retail
 Upgrade Key       : No
 CDKeySHA256 Check : Pass
 SHA256 Check      : Pass
+________________________________________________________
+
+Scan Summary
+________________________________________________________
+
+Total DPIDs       : 2
+Unique Keys       : 1
+
+VK7JG-NPHTM-C97JM-9MPGT-3V66T | Professional | Retail
 ```
 
 :::info
 
-- If the product key is cleared using the `slmgr /cpky` command, or if a MAK (Multiple Activation Key) is installed, the `CDKeyBytes` array in the registry is zeroed out. This results in the placeholder key: `BBBBB-BBBBB-BBBBB-BBBBB-BBBBB`.
+- If the product key is cleared using the `slmgr /cpky` command, or if a MAK or OEM key is installed, the `CDKeyBytes` array in the registry is zeroed out. This results in the placeholder key: `BBBBB-BBBBB-BBBBB-BBBBB-BBBBB`.
 - Because `slmgr /cpky` zeroes out the `CDKeyBytes` array, Windows updates the `CRC32` (in version 3) and `Hash256` (in version 4) to reflect the zeroes, but does not update the inner `CDKey256Hash`. As a result, the `CDKey256Hash` integrity check will fail on systems where the key was manually cleared.
 - **Note:** When a MAK key is installed for an MSI-based Office version, Office does not update the DPID in the registry at all, and will continue showing the previously installed key's details.
 

@@ -7,7 +7,7 @@ sidebar_label: PKeyConfig
 
 # PKeyConfig
 
-**PKeyConfig** (`pkeyconfig.xrm-ms`) files store Microsoft product key ranges and edition details used by `pidgenx.dll` to validate keys. [PKeyMaster](/pkeymaster) includes a large collection of these files for [Key Checker](key-checker), along with a **PKeyConfig Reader** option to export their data to CSV.
+**PKeyConfig** (`pkeyconfig.xrm-ms`) files store Microsoft product key ranges and edition details used by `pidgenx.dll` to validate keys. [PKeyMaster](/pkeymaster) includes a large collection of these files for Key Checker, along with a **PKeyConfig Reader** option to export their data to CSV.
 
 ---
 
@@ -90,21 +90,23 @@ $pkeyConfigXml.SelectNodes("//*[local-name()='Configuration']") | Select-Object 
 
 ## PKeyConfig Reader
 
-To make it easy to read and extract information from these files, PKeyMaster includes a PKeyConfig Reader option.
+To make it easy to read and extract information from these files, PKeyMaster includes a **PKeyConfig Reader** tab.
 
-Using the reader, you can select a single `pkeyconfig` file or an entire folder of them. The tool parses the files and exports all the internal configuration and key-range data into structured CSV files for easy viewing.
-
-The exported CSV files are automatically saved to your desktop under the `Desktop\PKeyMaster-Logs\PKeyConfigs\<timestamp>\` directory.
+- Accepts a single `.xrm-ms`, `.xml`, or `.xrm` file, or an entire folder (with an optional **Recurse** option for subfolders).
+- Parses and exports all `Configuration`, `PublicKey`, and `KeyRange` data (including configurations without key ranges) into structured CSV files.
+- Includes a **Merged** option when scanning a folder to combine all parsed files into a single merged CSV instead of separate per-file CSVs.
+- Exported CSV files are saved to `Desktop\PKeyMaster-Logs\PKeyConfigs\<timestamp>\`.
 
 ---
 
 ## PKeyConfigs Collection
 
-PKeyMaster also includes a comprehensive collection of `pkeyconfig` files for various Microsoft products (Windows, Office, Visual Studio, SQL Server, etc.). 
+PKeyMaster also includes a comprehensive collection of `pkeyconfig` files for Microsoft products (Windows, Office, Visual Studio, SQL Server, and more), along with `PKeyConfigsMap.json` for fast lookup.
 
-- `PKeyMaster\BIN\PKeyConfigs` folder contains pkeyconfig files, and these files are taken from the original installation media of the corresponding Microsoft products.
-- The only exception is the file `Pre-Vista Custom Made\Pre-Vista (Windows 98 to XP - Office 2000 to 2007 - etc)\pkeyconfig-custom-made.xrm-ms`
-which is [custom made](key-checker#3-the-pidgenxdll-method).
+- The `PKeyMaster\BIN\PKeyConfigs` folder contains original `pkeyconfig` files extracted from the corresponding Microsoft installation media.
+- The only exceptions are the two [custom-made](key-checker#3-the-pidgenxdll-method) files under `Custom\`:
+  - `Custom\Custom PKey980-986 (Windows 98 to XP - Office 2000 to 2007 - etc)\custom_pkeyconfig_980_986.xrm-ms`
+  - `Custom\Custom PKey2005\custom_pkeyconfig_2005.xrm-ms`
 
 ---
 

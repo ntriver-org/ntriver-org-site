@@ -1,0 +1,110 @@
+---
+sidebar_position: 16
+slug: /pkeymaster/licensetype
+title: License Type Codes & Calculation - PKeyMaster
+sidebar_label: License Type
+---
+
+# License Type
+
+The **License Type** (`lt`) is a numeric code (`0` to `6`) that identifies a product key's licensing channel. [PKeyMaster](/pkeymaster) calculates it during key validation and shows it in Key Checker.
+
+---
+
+## Pre-Vista (PKey980 / PKey986)
+
+In `pidgen.dll` (`Bink1998` and `Bink2002`), the numeric values come from the official `LICENSETYPE` enum in `digpid.h`:
+
+| Code | `digpid.h` Enum | Meaning |
+| :---: | :--- | :--- |
+| `0` | `ltFPP` | Full Packaged Product (Retail) |
+| `1` | `ltCCP` | Compliance Checking Program (Retail Upgrade) |
+| `2` | `ltOEM` | Original Equipment Manufacturer (OEM) |
+| `3` | `ltSelect` | Select Agreement (later known as `LT_VOL`, Volume License) |
+| `4` | `ltMLP` | Microsoft License Pack (unused in code) |
+| `5` | `ltMOLP` | Microsoft Open License Pack (unused in code) |
+| `6` | `ltMSDN` | MSDN Subscription |
+
+`pidgen.dll` determines `lt` from the Group ID (Bink resource index), Channel ID, and Upgrade bit in this order:
+
+1. **Odd Group ID (e.g. `1`, `3`, `5`)**: Returns `2` (`ltOEM`), because OEM keys use odd Bink IDs in `pidgen.dll`.
+2. **Channel ID (`Serial / 1000000`)**:
+   - Channel `270` returns `3` (`ltSelect`).
+   - Channel `335` returns `6` (`ltMSDN`).
+3. **Upgrade flag (`IsUpgrade`)**: Returns `1` (`ltCCP`) for Retail Upgrade keys.
+4. **Default**: Returns `0` (`ltFPP`) for standard Retail keys.
+
+:::info
+
+- This same `pidgen.dll` logic applies to Windows XP, Server 2003, Office 2007, and other Pre-Vista products.
+- `pidgen.dll` has no separate check for standard VLKs (only channel `270` for Select/Open License), so standard VLKs fall through the same path as Retail keys (`0`, or `1` if `IsUpgrade` is set).
+- Values `4` (`ltMLP`) and `5` (`ltMOLP`) exist in `digpid.h`, but `pidgen.dll` never assigns them in code (Open License keys used channel `270`, which maps to `3`).
+
+:::
+
+---
+
+## Vista and later (PKey2005 / PKey2009)
+
+In `pidgenx.dll`, `lt` is mapped from the `KeyType` string prefix in [PKeyConfig](pkeyconfig) and the `IsUpgrade` flag:
+
+| Code | `KeyType` prefix | `IsUpgrade` | `KeyType` values |
+| :---: | :--- | :---: | :--- |
+| `0` | `Retail*` | `false` | `Retail`, `Retail:TB:Eval`, `Retail:TB:Promo`, `Retail:TB:Sub`, `Retail:TB:Trial`, `Retail:TBA`, `Retail:TBB`, `Retail:TBC`, `Retail:TBD` |
+| `0` | `VT*` | Any | `VT:IA` |
+| `1` | `Retail*` | `true` | `Retail*` with Upgrade flag set |
+| `2` | `OEM*` | Any | `OEM`, `OEM:COA`, `OEM:DM`, `OEM:NONSLP`, `OEM:SLP` |
+| `3` | `Volume*` | Any | `Volume`, `Volume:BA`, `Volume:CSVLK`, `Volume:GVLK`, `Volume:MAK` |
+| `4` | `PGS:TB*` | Any | `PGS:TB` |
+
+:::info
+
+- These `pidgenx.dll` mappings were tested on Windows Insider build `26040`; older builds may differ.
+- `pidgenx.dll` rejects any other `KeyType` prefix with error `0x8A010001`. For example, key `HXM3Y-96PVR-KGGP7-76PH9-8BRCJ` with PKeyConfig Profile `5308 - Beta - Windows Vista` has KeyType `BSID`, so `pidgenx.dll` refuses to verify it, while PKeyMaster falls back to `0` in such buggy cases.
+
+:::
+
+---
+
+## PowerShell implementation
+
+```powershell
+function Get-LicenseType {
+    param(
+        [string]$KeyType = "",
+        [Parameter(Mandatory = $true)][bool]$IsUpgrade,
+        [Parameter(Mandatory = $true)][string]$AlgorithmId,
+        [Parameter(Mandatory = $true)][long]$Serial,
+        [Parameter(Mandatory = $true)][int]$GroupId
+    )
+
+    if ($AlgorithmId -match "980|986") {
+        if ($GroupId % 2 -ne 0) { return 2 }
+
+        $channelId = [int]([Math]::Floor($Serial / 1000000) % 1000)
+        if ($channelId -eq 270) { return 3 }
+        if ($channelId -eq 335) { return 6 }
+
+        if ($IsUpgrade) { return 1 }
+        return 0
+    }
+
+    if ($AlgorithmId -match "2005|2009") {
+        switch -Wildcard ($KeyType) {
+            "OEM*" { return 2 }
+            "Volume*" { return 3 }
+            "Retail*" { if ($IsUpgrade) { return 1 } return 0 }
+            "VT*" { return 0 }
+            "PGS:TB*" { return 4 }
+            # pidgenx.dll refuses to verify unknown KeyType prefixes like BSID with error code 0x8A010001; fall back to 0 to still verify the key in such buggy cases
+            default { return 0 }
+        }
+    }
+}
+```
+
+---
+
+## Feedback
+
+- Check the [Contact Us](/contact-us) page.

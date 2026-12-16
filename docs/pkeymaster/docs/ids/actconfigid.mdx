@@ -1,13 +1,13 @@
 ---
 sidebar_position: 12
 slug: /pkeymaster/actconfigid
-title: ActConfigId Bit Layout, Encoding & Decoding - PKeyMaster
-sidebar_label: ActConfigId
+title: ActConfig ID Bit Layout, Encoding & Decoding - PKeyMaster
+sidebar_label: ActConfig ID
 ---
 
-# ActConfigId
+# ActConfig ID
 
-The **ActConfigId** is a value that Microsoft's licensing servers require when checking or activating a product key. [PKeyMaster](/pkeymaster) calculates it after a successful key validation and shows it in the [Key Checker](key-checker) output.
+The **ActConfigId** is a value that Microsoft's licensing servers require when checking or activating a product key. [PKeyMaster](/pkeymaster) calculates it in Key Checker and lets you decode it separately in ID Checker.
 
 ---
 
@@ -34,6 +34,10 @@ msft2009:df96023b-dcd9-4be2-afa0-c6c871159ebe&AgAAAJoH2NSFU3D8JA==
 | `msft2005:` | PKey2005 | 12 bytes (96 bits) | Windows Vista, 7, Office 2010 |
 
 - If the ActConfigId is missing or invalid, Microsoft servers will reject the request with error `0xC004C00D` (`PA Invalid ActConfigId`).
+
+Decoding `msft2009:df96023b-dcd9-4be2-afa0-c6c871159ebe&AgAAAJoH2NSFU3D8JA==` in PKeyMaster's ID Checker:
+
+![PKeyMaster ID Checker decoding ActConfig ID](../../assets/actconfigid/pkeymaster-id-checker-actconfigid.png)
 
 ---
 

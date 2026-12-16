@@ -14,14 +14,14 @@ The **Key Checker** option in [PKeyMaster](/pkeymaster) validates Microsoft prod
 ## What is Key Checker?
 
 - Key Checker validates Microsoft product keys (Windows, Office, Visual Studio, etc.) from the Windows 95 era to the latest releases.
-- By validation, we mean accurately determining the exact product a key belongs to, as well as its specific details.
+- By validation, we mean accurately determining the exact product a key belongs to, as well as its specific details (including detecting disallowed characters/lengths and blocked key ranges).
 - This basic validation is done offline; however, the program includes additional options that you can enable to check further details:
   - [Key Certification](/pkeymaster/key-certification)
   - [Key Activation](key-activation)
   - [MAK Count](mak-count)
   - [Redeem Status](redeem-keys)
   - [Installation ID (IID)](pidgenx.dll#extracting-installation-id-iid)
-  - Confirmation ID (CID) [Batch API](cid-batch-api) - [Visual API](cid-visual-api)
+  - Confirmation ID (CID) [Visual API](cid-visual-api) - [Batch API](cid-batch-api)
 - You can use a key file to check multiple keys in a batch operation. The logging option will generate detailed CSV and TXT sheets for easy review.
 
 ---
@@ -30,7 +30,7 @@ The **Key Checker** option in [PKeyMaster](/pkeymaster) validates Microsoft prod
 
 When you enter a key into PKeyMaster to check its details, the tool categorizes the key format and checking method into two main types:
 
-1. **Pre-Windows 98 keys** (Mod7 Algorithm)
+1. **Pre-Windows 98 keys** (Mod7 Checksum)
 2. **Windows 98 and later 5x5 keys** (PKey980, PKey986, PKey2005, and PKey2009 algorithms)
 
 ---
@@ -64,7 +64,12 @@ In those early builds, they used the PKey986 algorithm in `pkeyconfig.xml` becau
 **Key validation methods**
 
 ### Windows Vista, Office 2010, and later products
-It is straightforward: we can simply use the product's `pkeyconfig.xrm-ms` file alongside `pidgenx.dll` to output the Digital Product ID in version 2, 3, or 4 formats, which can be easily parsed.
+For basic product lookup, using a product's `pkeyconfig.xrm-ms` file alongside `pidgenx.dll` works, but scanning a large folder of `pkeyconfig` files one by one is slow and fails on blocked key ranges.
+
+In automatic mode, PKeyMaster speeds this up and avoids blocked-range failures by:
+- Checking **PKey2005** keys with `pidgenx.dll` against a single custom `custom_pkeyconfig_2005.xrm-ms` file containing all Group IDs.
+- Decoding **PKey2009** keys directly without `pidgenx.dll` (unless **IID**, **CID**, **Key Certification**, **Key Activation**, **MAK Count**, or a manual profile is selected).
+- Looking up the extracted `Group ID` and `Key ID` in `PKeyConfigsMap.json` to find the exact product details and flag if the key range is blocked in the official `pkeyconfig`.
 
 ### Pre-Vista products
 We can validate Pre-Vista product keys using one of three methods.
@@ -103,57 +108,13 @@ See [How PidGenX.dll works](pidgenx.dll#how-does-it-work) for details.
 
 ## Sample check in PKeyMaster
 
-**Windows XP**  
-```text
-Checking Key: XCYBK-2B3KV-G8T8F-WXJM7-WCTYT
+- **Windows XP** (`XCYBK-2B3KV-G8T8F-WXJM7-WCTYT`):
 
-Product Key       : XCYBK-2B3KV-G8T8F-WXJM7-WCTYT
-Profile           : Pre-Vista (Windows 98 to XP - Office 2000 to 2007 - etc)
-Result            : Specified key is valid
-Product ID        : 00000-642-7344064-23613
-Extended PID      : 00000-00046-642-734406-00-1033-26300.0000-2782026
-Algorithm ID      : msft:rm/algorithm/pkey/980
-Group ID          : 46 (0x2E)
-Key ID            : 642734406 (0x264F5946)
-Channel ID        : 642 (0x282)
-Sequence          : 734406 (0xB34C6)
-Bink              : Bink1998
-Hash              : 75917850 (0x4866A1A)
-Signature         : 34865666231815074 (0x7BDE23829ACBA2)
-License Type      : 0
-Upgrade Key       : No
-Product Match     : Windows XP For Legacy PCs (VLK)
-Product Match     : Windows XP Professional (VLK) (RTM) (SP1) (SP2) (SP3)
-Query Time        : 0.461 s
-```
+![PKeyMaster Key Checker validating Windows XP key XCYBK-2B3KV-G8T8F-WXJM7-WCTYT](../assets/key-checker/pkeymaster-key-checker-xp.png)
 
-**Windows 10**
-```text
-Checking Key: VK7JG-NPHTM-C97JM-9MPGT-3V66T
+- **Windows 10** (`VK7JG-NPHTM-C97JM-9MPGT-3V66T`):
 
-Product Key       : VK7JG-NPHTM-C97JM-9MPGT-3V66T
-Profile           : 28000 - Windows 11 24H2-25H2-26H2 - Server 2025 - Azure Local 24H2
-Result            : Specified key is valid
-Product ID        : 00330-80000-00000-AA378
-Extended PID      : 00000-03308-000-000000-00-1033-26300.0000-2782026
-Installation ID   : 004727610080850210881551831241585864353284373219179278411780885
-ActConfig ID      : msft2009:4de7cb65-cdf1-4de9-8ae8-e3cce27b9f2c&AAAAAHYGUKX33BIDnw==
-Activation ID     : 4de7cb65-cdf1-4de9-8ae8-e3cce27b9f2c
-Description       : Win 10 RTM Professional Retail
-Edition           : Professional
-Part number       : [TH]X19-98841
-Label ID          : 03308-000-000-000
-Key Type          : Retail
-EULA              : Retail
-Algorithm ID      : msft:rm/algorithm/pkey/2009
-Group ID          : 3308 (0xCEC)
-Key ID            : 0 (0x0)
-Security          : 5594737606063274 (0x13E0625B9EF4AA)
-PKey2009 Extra    : 0
-License Type      : 0
-Upgrade Key       : No
-Query Time        : 0.134 s
-```
+![PKeyMaster Key Checker validating Windows 10 key VK7JG-NPHTM-C97JM-9MPGT-3V66T](../assets/key-checker/pkeymaster-key-checker-win10.png)
 
 ---
 

@@ -88,26 +88,161 @@ function findValidIidInLongRun(raw) {
   return null;
 }
 
-function extractCleanTokens(segment) {
-  const cleaned = segment.replace(/\b(?:step|group|box|part|block|row|line)\s*\d+\b\s*:?/gi, ' ');
-  const tokens = cleaned.match(/\d+/g);
-  if (!tokens) return [];
+const OCR_CHAR_CANDIDATES = {
+  O: ['0'],
+  o: ['0'],
+  D: ['0'],
+  Q: ['0'],
+  C: ['0', '6'],
+  I: ['1', '7'],
+  l: ['1', '7'],
+  i: ['1'],
+  '|': ['1'],
+  '!': ['1'],
+  Z: ['2'],
+  z: ['2'],
+  A: ['4'],
+  S: ['5', '8'],
+  s: ['5', '8'],
+  G: ['6', '9'],
+  b: ['6'],
+  T: ['7'],
+  B: ['8', '3'],
+  g: ['9', '8'],
+  q: ['9'],
+};
 
+function normalizeUnicodeDigits(text) {
+  return String(text || '').replace(/[\uFF10-\uFF19]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0xfee0));
+}
+
+const SHORT_TOKEN_CHAR_MAP = {
+  O: '0',
+  o: '0',
+  D: '0',
+  Q: '0',
+  I: '1',
+  l: '1',
+  i: '1',
+  '|': '1',
+  '!': '1',
+  Z: '2',
+  z: '2',
+  S: '5',
+  s: '5',
+  B: '8',
+};
+
+function buildDigitVariants(rawToken) {
+  if (/^\d+$/.test(rawToken)) return [rawToken];
+
+  if (rawToken.length >= 50) {
+    let digitCount = 0;
+    let mapped = '';
+    for (const ch of rawToken) {
+      if (ch >= '0' && ch <= '9') {
+        digitCount += 1;
+        mapped += ch;
+      } else if (OCR_CHAR_CANDIDATES[ch]) {
+        mapped += OCR_CHAR_CANDIDATES[ch][0];
+      } else {
+        return null;
+      }
+    }
+    return digitCount >= Math.floor(rawToken.length * 0.7) ? [mapped] : null;
+  }
+
+  if (rawToken.length >= 2 && rawToken.length <= 4) {
+    let digitCount = 0;
+    let mapped = '';
+    for (const ch of rawToken) {
+      if (ch >= '0' && ch <= '9') {
+        digitCount += 1;
+        mapped += ch;
+      } else if (SHORT_TOKEN_CHAR_MAP[ch]) {
+        mapped += SHORT_TOKEN_CHAR_MAP[ch];
+      } else {
+        return null;
+      }
+    }
+    return digitCount >= rawToken.length - 1 ? [mapped] : null;
+  }
+
+  if (rawToken.length < 5 || rawToken.length > 7) return null;
+
+  let digitCount = 0;
+  const slots = [];
+  for (const ch of rawToken) {
+    if (ch >= '0' && ch <= '9') {
+      digitCount += 1;
+      slots.push([ch]);
+    } else if (OCR_CHAR_CANDIDATES[ch]) {
+      slots.push(OCR_CHAR_CANDIDATES[ch]);
+    } else {
+      return null;
+    }
+  }
+  if (digitCount < Math.max(4, rawToken.length - 2)) return null;
+
+  let variants = [''];
+  for (const choices of slots) {
+    const next = [];
+    for (const prefix of variants) {
+      for (const ch of choices) {
+        next.push(prefix + ch);
+        if (next.length >= 16) break;
+      }
+      if (next.length >= 16) break;
+    }
+    variants = next;
+  }
+  return variants;
+}
+
+function tokenizeOcrSegment(segment) {
+  const rawTokens = normalizeUnicodeDigits(segment).match(/[0-9A-Za-z|!]+/g);
+  if (!rawTokens) return [];
+
+  const tokens = [];
+  for (const raw of rawTokens) {
+    const variants = buildDigitVariants(raw);
+    if (variants && variants.length > 0) {
+      tokens.push({ primary: variants[0], variants });
+    }
+  }
+  return tokens;
+}
+
+function stripPrefixedIndexDigits(tokens) {
   const out = [];
   for (let i = 0; i < tokens.length; i += 1) {
-    const tok = tokens[i];
-    const next = tokens[i + 1];
+    const tok = tokens[i].primary;
+    const next = tokens[i + 1]?.primary;
     if (tok.length === 1 && tok >= '1' && tok <= '9' && next && next.length >= 2 && next.length <= 7) {
       continue;
     }
-    out.push(tok);
+    out.push(tokens[i]);
   }
   return out;
 }
 
+function stripStandaloneIndexDigits(tokens) {
+  return tokens.filter((tok) => !(tok.primary.length === 1 && tok.primary >= '1' && tok.primary <= '9'));
+}
+
+function findMatchingBlockVariant(token, expectedLength) {
+  for (const variant of token.variants) {
+    if (variant.length !== expectedLength) continue;
+    if (computeBlockCheckDigit(variant) === variant.charCodeAt(expectedLength - 1) - 48) {
+      return variant;
+    }
+  }
+  return null;
+}
+
 function findIidInTokens(tokens) {
   for (let start = 0; start < tokens.length; start += 1) {
-    const first = tokens[start];
+    const first = tokens[start].primary;
     if (first.length >= 50) {
       const match = findValidIidInLongRun(first);
       if (match) return match;
@@ -115,7 +250,7 @@ function findIidInTokens(tokens) {
     }
     let acc = first;
     for (let end = start + 1; end < tokens.length && acc.length < 63; end += 1) {
-      const next = tokens[end];
+      const next = tokens[end].primary;
       if (next.length >= 50) break;
       acc += next;
       if (VALID_IID_LENGTHS.includes(acc.length) && isValidCleanIid(acc)) return acc;
@@ -124,64 +259,170 @@ function findIidInTokens(tokens) {
   return null;
 }
 
-function findExactBlockedIid(tokens) {
-  for (let start = 0; start <= tokens.length - 9; start += 1) {
-    const firstLen = tokens[start].length;
-    if (firstLen !== 6 && firstLen !== 7) continue;
+function matchUniformBlockWindow(windowTokens, blockSize, allowTrailingShortBlock) {
+  const resolved = [];
 
-    let same = true;
-    for (let k = 1; k < 8; k += 1) {
-      if (tokens[start + k].length !== firstLen) {
-        same = false;
-        break;
-      }
+  for (let i = 0; i < 9; i += 1) {
+    const tok = windowTokens[i];
+    const valid = findMatchingBlockVariant(tok, blockSize);
+    if (valid) {
+      resolved.push(valid);
+      continue;
     }
-    if (!same) continue;
+    if (allowTrailingShortBlock && i === 8 && tok.primary.length === blockSize - 1) {
+      resolved.push(`${tok.primary}${computeBlockCheckDigit(`${tok.primary}0`)}`);
+      continue;
+    }
+    return null;
+  }
 
-    const lastLen = tokens[start + 8].length;
-    const validTail = firstLen === 7 ? lastLen === 7 : lastLen === 6 || lastLen === 2;
-    if (!validTail) continue;
+  const candidate = resolved.join('');
+  return isValidCleanIid(candidate) ? candidate : null;
+}
 
-    const candidate = tokens.slice(start, start + 9).join('');
-    if (isValidCleanIid(candidate)) return candidate;
+function matchFiftyDigitWindow(windowTokens) {
+  const resolved = [];
+  for (let i = 0; i < 8; i += 1) {
+    const valid = findMatchingBlockVariant(windowTokens[i], 6);
+    if (!valid) return null;
+    resolved.push(valid);
+  }
+  const tail = findMatchingBlockVariant(windowTokens[8], 2);
+  if (!tail) return null;
+  resolved.push(tail);
+  const candidate = resolved.join('');
+  return isValidCleanIid(candidate) ? candidate : null;
+}
+
+function expandMergedBlockTokens(tokens, blockSize) {
+  const out = [];
+  let expanded = false;
+  for (const tok of tokens) {
+    const p = tok.primary;
+    if (/^\d+$/.test(p) && p.length > blockSize && p.length <= blockSize * 9 && p.length % blockSize === 0) {
+      expanded = true;
+      for (let i = 0; i < p.length; i += blockSize) {
+        const chunk = p.slice(i, i + blockSize);
+        out.push({ primary: chunk, variants: [chunk] });
+      }
+    } else {
+      out.push(tok);
+    }
+  }
+  return expanded ? out : null;
+}
+
+function scanBlockedWindows(tokens, allowTrailingShortBlock) {
+  for (let start = 0; start <= tokens.length - 9; start += 1) {
+    const win = tokens.slice(start, start + 9);
+    const match63 = matchUniformBlockWindow(win, 7, allowTrailingShortBlock);
+    if (match63) return match63;
+    const match54 = matchUniformBlockWindow(win, 6, allowTrailingShortBlock);
+    if (match54) return match54;
+    if (!allowTrailingShortBlock) {
+      const match50 = matchFiftyDigitWindow(win);
+      if (match50) return match50;
+    }
   }
   return null;
 }
 
-// A numbered Installation ID layout can put all nine labels before their
-// values (for example, a row of labels followed by a row of groups). Only
-// discard single-digit tokens when the complete 1–9 label sequence is present.
-function findNumberedSevenDigitIid(text) {
-  const tokens = String(text).match(/\d+/g) || [];
-  const labels = tokens.filter((token) => token.length === 1 && token >= '1' && token <= '9');
-  if (labels.join('') !== '123456789') return null;
+function findBlockedIid(tokens) {
+  const candidateLists = [tokens];
+  const expanded7 = expandMergedBlockTokens(tokens, 7);
+  if (expanded7) candidateLists.push(expanded7);
+  const expanded6 = expandMergedBlockTokens(tokens, 6);
+  if (expanded6) candidateLists.push(expanded6);
 
-  const groups = tokens.filter((token) => !(token.length === 1 && token >= '1' && token <= '9'));
-  for (let start = 0; start <= groups.length - 9; start += 1) {
-    const candidateGroups = groups.slice(start, start + 9);
-    if (!candidateGroups.every((group) => group.length === 7)) continue;
-    const candidate = candidateGroups.join('');
-    if (isValidCleanIid(candidate)) return candidate;
+  for (const list of candidateLists) {
+    const exact = scanBlockedWindows(list, false);
+    if (exact) return exact;
+  }
+
+  // Fallback: recover the final edge block (block 9) if OCR dropped its trailing check digit
+  // and all 8 preceding blocks pass Mod-7 at full block width.
+  for (const list of candidateLists) {
+    const repaired = scanBlockedWindows(list, true);
+    if (repaired) return repaired;
+  }
+
+  return null;
+}
+
+function findSegmentedBlocksInDigitStream(digits, blockSize, maxSkips = 3) {
+  function search(pos, blocks, skipsLeft) {
+    if (blocks.length === 9) {
+      const candidate = blocks.join('');
+      return isValidCleanIid(candidate) ? candidate : null;
+    }
+    if (pos + blockSize > digits.length) return null;
+
+    const chunk = digits.slice(pos, pos + blockSize);
+    if (computeBlockCheckDigit(chunk) === chunk.charCodeAt(blockSize - 1) - 48) {
+      const found = search(pos + blockSize, [...blocks, chunk], skipsLeft);
+      if (found) return found;
+    }
+
+    if (blocks.length > 0 && skipsLeft > 0) {
+      return search(pos + 1, blocks, skipsLeft - 1);
+    }
+    return null;
+  }
+
+  for (let start = 0; start <= digits.length - blockSize * 9; start += 1) {
+    const chunk = digits.slice(start, start + blockSize);
+    if (computeBlockCheckDigit(chunk) !== chunk.charCodeAt(blockSize - 1) - 48) continue;
+    const found = search(start + blockSize, [chunk], maxSkips);
+    if (found) return found;
   }
   return null;
+}
+
+function findLineMatch(lineTokens) {
+  const unprefixed = stripPrefixedIndexDigits(lineTokens);
+  const lineDigits = lineTokens.map((t) => t.primary).join('');
+  const unprefixedDigits = unprefixed.map((t) => t.primary).join('');
+  return (
+    findBlockedIid(lineTokens) ||
+    findBlockedIid(unprefixed) ||
+    findIidInTokens(lineTokens) ||
+    findIidInTokens(unprefixed) ||
+    findSegmentedBlocksInDigitStream(lineDigits, 7) ||
+    findSegmentedBlocksInDigitStream(unprefixedDigits, 7) ||
+    findSegmentedBlocksInDigitStream(lineDigits, 6) ||
+    findSegmentedBlocksInDigitStream(unprefixedDigits, 6)
+  );
 }
 
 /**
  * Extracts and validates the first Mod-7 valid IID (50, 54, or 63 digits) from OCR text:
  * 1. Line-by-line scan (prevents adjacent rows from bleeding together).
- * 2. Cross-line exact 9-block layout ([7x9], [6x9], [6x8+2]).
+ * 2. Cross-line 9-block layout ([7x9], [6x9], [6x8+2]), including with standalone 1-9 labels stripped.
  * 3. Cross-line token merge fallback.
  */
 export function extractValidIidFromText(text) {
   if (!text || typeof text !== 'string') return null;
 
   for (const line of text.split(/\r?\n/)) {
-    const match = findIidInTokens(extractCleanTokens(line));
+    const match = findLineMatch(tokenizeOcrSegment(line));
     if (match) return match;
   }
 
-  const allTokens = extractCleanTokens(text);
-  return findExactBlockedIid(allTokens) || findNumberedSevenDigitIid(text) || findIidInTokens(allTokens);
+  const allTokens = tokenizeOcrSegment(text);
+  const unprefixed = stripPrefixedIndexDigits(allTokens);
+  const noIndexLabels = stripStandaloneIndexDigits(allTokens);
+  const noIndexDigits = noIndexLabels.map((t) => t.primary).join('');
+
+  return (
+    findBlockedIid(allTokens) ||
+    findBlockedIid(unprefixed) ||
+    findBlockedIid(noIndexLabels) ||
+    findIidInTokens(allTokens) ||
+    findIidInTokens(unprefixed) ||
+    findIidInTokens(noIndexLabels) ||
+    findSegmentedBlocksInDigitStream(noIndexDigits, 7) ||
+    findSegmentedBlocksInDigitStream(noIndexDigits, 6)
+  );
 }
 
 export function parseIidToGroups(text) {

@@ -1,13 +1,13 @@
 ---
-sidebar_position: 12
+sidebar_position: 10
 slug: /pkeymaster/digitalproductid
-title: Decode DigitalProductId (DPID v2, v3, v4) Blobs - PKeyMaster
-sidebar_label: DigitalProductId
+title: Decode Digital Product ID (DPID v2, v3, v4) Blobs - PKeyMaster
+sidebar_label: Digital Product ID
 ---
 
-# DigitalProductId
+# Digital Product ID
 
-The **DigitalProductId** (DPID) is a binary blob stored in the Windows Registry (and output by `PidGenX.dll`) that holds product licensing data like the encoded key, Product ID, and edition. [PKeyMaster](/pkeymaster) parses DPID blobs in [Key Checker](key-checker) and [Scan Keys](scan-keys) to view key details and recover keys.
+The **DigitalProductId** (DPID) is a binary blob stored in the Windows Registry (and output by `PidGenX.dll`) that holds product licensing data like the encoded key, Product ID, and edition. [PKeyMaster](/pkeymaster) parses DPID blobs in Key Checker and [Scan Keys](scan-keys) to view key details and recover keys.
 
 ---
 
@@ -17,6 +17,18 @@ The **DigitalProductId** (DPID) is a binary blob stored in the Windows Registry 
 - It is typically found under `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion` (and similar registry paths for Office).
 - Parsing the DPID lets you recover the installed product key and inspect other activation-related fields.
 - When validating a key with `PidGenX.dll`, it produces DigitalProductId blobs which can be parsed to view key details.
+
+Decoding a DigitalProductId v2 blob from a `.bin` file in PKeyMaster's Key Scanner:
+
+![PKeyMaster Key Scanner decoding DigitalProductId v2](../../assets/digitalproductid/pkeymaster-key-scanner-dpid2.png)
+
+Decoding a DigitalProductId v3 blob from a `.reg` file in PKeyMaster's Key Scanner:
+
+![PKeyMaster Key Scanner decoding DigitalProductId v3](../../assets/digitalproductid/pkeymaster-key-scanner-dpid3.png)
+
+Decoding a DigitalProductId v4 blob from a `.reg` file in PKeyMaster's Key Scanner:
+
+![PKeyMaster Key Scanner decoding DigitalProductId v4](../../assets/digitalproductid/pkeymaster-key-scanner-dpid4.png)
 
 ---
 

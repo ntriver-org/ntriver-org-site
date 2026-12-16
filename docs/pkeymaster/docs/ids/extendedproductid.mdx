@@ -1,0 +1,192 @@
+---
+sidebar_position: 15
+slug: /pkeymaster/extendedproductid
+title: Extended Product ID Format, Encoding & Decoding - PKeyMaster
+sidebar_label: Extended Product ID
+---
+
+# Extended Product ID
+
+The **Extended Product ID** (Extended PID or EPID) is an 8-part string that packs a product's MPC, Group ID, Key ID (Serial), License Type, Language ID, OS Build, and generation date. [PKeyMaster](/pkeymaster) encodes it in Key Checker and lets you decode it in ID Checker.
+
+---
+
+## What is Extended Product ID?
+
+- The Extended Product ID combines product licensing fields with system environment metadata (language, OS build, and date) in a dash-separated string.
+- Decoding `00000-03892-000-000001-00-1033-26300.0000-3402026` (from key `NJCF7-PW8QT-3324D-688JX-2YV66`) in PKeyMaster's ID Checker:
+
+![PKeyMaster ID Checker decoding Extended Product ID 00000-03892-000-000001-00-1033-26300.0000-3402026](../../assets/extendedproductid/pkeymaster-id-checker-epid.png)
+
+- It comes in the following format:
+
+```text
+00000-03892-000-000001-00-1033-26300.0000-3402026
+\___/ \___/ \_/ \____/ \/ \__/ \________/ \_____/
+ MPC  Group CCC  Seq   LT Lang  OS Build   Date
+        ID                ID              (Day+Year)
+```
+
+- It holds the following fields:
+  - **MPC**: 5-digit Microsoft Product Code prefix (defaults to `00000`).
+  - **Group ID**: 5 zero-padded digits representing the Group ID (`0` to `99999`).
+  - **Key ID / Serial (`CCC-SSSSSS`)**: 9 zero-padded digits representing the product key serial number (`0` to `999999999`), split into a 3-digit `CCC` part (`Serial / 1000000`) and a 6-digit `SSSSSS` sequence (`Serial % 1000000`).
+  - In Pre-Vista products ([PKey980 and PKey986](pkey980-pkey986-keys), Windows 98 through XP and Office 2000 through 2007), `CCC` was treated as the **Channel ID** and `SSSSSS` as the **Sequence**. Starting with **PKey2005** (Windows Vista) and continuing in **PKey2009** (Windows 8 and later), `CCC` is no longer treated as a separate Channel ID, and the 9 digits are just a single sequential Key ID within the Group ID.
+  - **[License Type](licensetype)**: 2-digit numeric license type code (`00`, `01`, `02`, `03`, `04`, or `06`).
+  - **Language ID**: Windows LCID for the installed UI language (for example, `1033` for `English (United States)`).
+  - **OS Build**: Windows build number and revision (for example, `26300.0000`; `.0000` is used by default in official `pidgenx.dll`).
+  - **Date (`DDDYYYY`)**: 3-digit day of the year (`001` to `366`) followed by the 4-digit year (for example, `3402026` is Day 340 of 2026, `2026-12-06`).
+
+| Field | Format | Range / Values |
+| :--- | :---: | :--- |
+| MPC | 5 digits | `00000` to `99999` |
+| Group ID | 5 digits | `0` to `99999` (last 5 digits of `0` to `999999`) |
+| Key ID (Serial) | `CCC-SSSSSS` (9 digits) | `0` to `999999999` |
+| [License Type](licensetype) | 2 digits | `00`, `01`, `02`, `03`, `04`, `06` |
+| Language ID | Digits | Windows LCID (e.g. `1033`) |
+| OS Build | `Build.Revision` | OS build and revision (e.g. `26300.0000`) |
+| Date | `DDDYYYY` (7 digits) | Day of year (`001` to `366`) + Year |
+
+---
+
+## Group ID ambiguity and collisions
+
+A 5-digit Group ID in an Extended Product ID does not always map to a single product. When a Group ID can belong to more than one range or key algorithm, PKeyMaster checks each valid range and lists all likely product matches in the output.
+
+### 6-digit Group ID truncation
+
+Because the Extended Product ID format only allocates 5 digits for the Group ID, any 6-digit Group ID (found in PKey2009) larger than `99999` is truncated to its last 5 digits using modulo `100000`:
+
+```powershell
+$epidGroupId = [int]($GroupId % 100000)
+```
+
+For example, the Starter Retail key `D6RD9-D4N8T-RT9QX-YW6YT-FCWWJ` has Group ID `100054` and Key ID `1000024`, which truncates `100054` to `00054` and produces `00000-00054-001-000024-00-1033-26300.0000-3402026`:
+
+| Full Group ID | Encoded in Extended Product ID |
+| :---: | :---: |
+| `3892` | `03892` |
+| `100000` | `00000` |
+| `100054` | `00054` |
+| `100063` | `00063` |
+| `999999` | `99999` |
+
+Known 6-digit Group IDs in PKey2009 only span `100000` to `100063` and `999999`, so when decoding a 5-digit Group ID, `0..63` can also represent `100000..100063` (`100000 + GroupId`) and `99999` can also represent `999999`.
+
+:::info
+
+All 6-digit Group IDs belong to placeholder, preview or test PKey2009 (Windows 8, Office 2013 and later) products, so this overlap does not occur on final retail product keys.
+
+:::
+
+Decoding `00000-00054-001-000024-00-1033-26300.0000-3402026` in PKeyMaster's ID Checker returns matches for both `PKey2005` (Group ID `54`, Office 2010) and `PKey2009` (Group ID `100054`, Win Next Starter Retail):
+
+![PKeyMaster ID Checker showing multiple matches for Extended Product ID 00000-00054-001-000024-00-1033-26300.0000-3402026](../../assets/extendedproductid/pkeymaster-id-checker-epid-ambiguous.png)
+
+### Overlapping Group ID ranges
+
+Even without 6-digit truncation, different key algorithms reuse the same Group ID numbers:
+
+1. **Pre-Vista (`PKey980` / `PKey986`)**: `0..137` (`0..63` for `PKey980`, `64..137` for `PKey986`).
+2. **PKey2005**: `0..999` (1-to-3 digit Group IDs).
+3. **PKey2009**: 4 digits and above (`1000+`, plus the 6-digit ranges above, which truncate into `0..63` and `99999`).
+
+:::info
+
+Between `PKey980`/`PKey986` and `PKey2005`, a collision only happens on Group ID `2`, since no other Group ID overlaps between them.
+
+:::
+
+For example, `00000-00002-000-019999-00-1033-26300.0000-3402026` (Group ID `2`, Key ID `19999`) collides between `PKey980` (Windows 98) and `PKey2005` (Windows Redpill key `6PB3F-HJWFK-X9YD4-8TB7Q-YQ2FB`), so PKeyMaster outputs both:
+
+![PKeyMaster ID Checker showing PKey980 and PKey2005 collision for Extended Product ID 00000-00002-000-019999-00-1033-26300.0000-3402026](../../assets/extendedproductid/pkeymaster-id-checker-epid-collision.png)
+
+---
+
+## Encoding Extended Product ID
+
+### Step 1: Validate ranges
+
+- `MPC` must be a 5-digit numeric string.
+- `GroupId` must be between `0` and `999999`.
+- `Serial` must be between `0` and `999999999`.
+- `LicenseType` must be `0`, `1`, `2`, `3`, `4`, or `6`.
+
+### Step 2: Split Serial, truncate Group ID, and format
+
+```powershell
+$MPC         = "00000"
+$GroupId     = 3892
+$Serial      = 1
+$LicenseType = 0
+
+$langId    = [System.Globalization.CultureInfo]::InstalledUICulture.LCID   # e.g. 1033
+$osBuild   = "{0:D4}.0000" -f [Environment]::OSVersion.Version.Build      # e.g. 26300.0000
+$date      = Get-Date
+$dayOfYear = $date.DayOfYear
+$year      = $date.Year
+
+$channel     = [int]([Math]::Floor($Serial / 1000000))
+$sequence    = [int]($Serial % 1000000)
+$epidGroupId = [int]($GroupId % 100000)
+
+$epid = "{0}-{1:D5}-{2:D3}-{3:D6}-{4:D2}-{5:D4}-{6}-{7:D3}{8:D4}" -f (
+    $MPC, $epidGroupId, $channel, $sequence,
+    $LicenseType, $langId, $osBuild, $dayOfYear, $year
+)
+# Output: 00000-03892-000-000001-00-1033-26300.0000-3402026
+```
+
+---
+
+## Decoding Extended Product ID
+
+Decoding validates the 8-part pattern, reconstructs `Serial` from `CCC` and `SSSSSS`, and converts `DDDYYYY` back into a date.
+
+```powershell
+$epid = "00000-03892-000-000001-00-1033-26300.0000-3402026".Trim()
+$pattern = '^(\d{5})-(\d{5})-(\d{3})-(\d{6})-(\d{2})-(\d+)-(\d+(?:\.\d+)?)-(\d{7})$'
+
+if ($epid -match $pattern) {
+    $mpc         = $matches[1]
+    $groupId     = [int]$matches[2]
+    $channel     = [int]$matches[3]
+    $sequence    = [int]$matches[4]
+    $licenseType = [int]$matches[5]
+    $langId      = [int]$matches[6]
+    $osBuild     = $matches[7]
+    $dayOfYear   = [int]$matches[8].Substring(0, 3)
+    $year        = [int]$matches[8].Substring(3, 4)
+
+    $serial = [long]$channel * 1000000 + $sequence
+    $date   = (Get-Date -Year $year -Month 1 -Day 1).AddDays($dayOfYear - 1)
+
+    [PSCustomObject]@{
+        MPC         = $mpc
+        GroupId     = $groupId
+        Serial      = $serial
+        LicenseType = $licenseType
+        LangId      = $langId
+        OSBuild     = $osBuild
+        Date        = $date.ToString('yyyy-MM-dd')
+    }
+}
+```
+
+Output:
+
+```text
+MPC         : 00000
+GroupId     : 3892
+Serial      : 1
+LicenseType : 0
+LangId      : 1033
+OSBuild     : 26300.0000
+Date        : 2026-12-06
+```
+
+---
+
+## Feedback
+
+- Check the [Contact Us](/contact-us) page.
