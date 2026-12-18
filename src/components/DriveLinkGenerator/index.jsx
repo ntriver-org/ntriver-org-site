@@ -109,6 +109,7 @@ export default function DriveLinkGenerator() {
         const response = await fetch(
           `https://ntriver.org/api/drive/generate-link?filename=${encodeURIComponent(extractedFilename)}`,
           {
+            method: 'PUT',
             signal: controller.signal,
             headers: {
               'X-Original-Referrer':
