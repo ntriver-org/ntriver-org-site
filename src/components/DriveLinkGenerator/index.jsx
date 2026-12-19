@@ -17,7 +17,7 @@ function SpinnerIcon() {
 
 function AlertIcon() {
   return (
-    <svg width="18" height="18" viewBox="0 0 24 24"
+    <svg className={styles.errorIcon} width="18" height="18" viewBox="0 0 24 24"
       fill="none" stroke="currentColor" strokeWidth="2"
       strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <circle cx="12" cy="12" r="10" />
@@ -72,6 +72,8 @@ function formatBytes(bytes) {
   const i = Math.floor(Math.log(bytes) / Math.log(1024));
   return `${(bytes / Math.pow(1024, i)).toFixed(2)} ${units[i]}`;
 }
+
+const MONTHLY_ISO_RE = /[_-]updated[_-](?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[_-]\d{4}(?:[_.-]|$)/i;
 
 /* ── Component ────────────────────────────────────────────────────────────── */
 
@@ -164,28 +166,37 @@ export default function DriveLinkGenerator() {
 
   /* ── Error ── */
   if (error) {
+    const errorHeading = isConnectionError ? 'Unable to generate link' : 'File not found';
+    const isMonthlyIso = !isConnectionError && MONTHLY_ISO_RE.test(filename);
+
     return (
       <div className={styles.errorBox}>
-        <div className={styles.errorTitle}>
+        <div className={styles.errorHeader}>
           <AlertIcon />
-          <span>{error}</span>
+          <span className={styles.errorHeading}>{errorHeading}</span>
         </div>
+        <p className={styles.errorMessage}>{error}</p>
         {filename && (
-          <div className={styles.errorFile}>
-            <code>{filename}</code>
+          <div className={styles.errorFileRow}>
+            <span className={styles.errorFileLabel}>File</span>
+            <span className={styles.errorFileColon}>:</span>
+            <code className={styles.errorFileCode}>{filename}</code>
           </div>
         )}
         <p className={styles.errorSubtext}>
           {isConnectionError ? (
             <>
-              Please report this issue{' '}
-              <a href="https://discord.gg/476fzQ3mV3" target="_blank" rel="noopener noreferrer">
-                here
-              </a>.
+              Please report this issue on the <a href="/contact-us">Contact Us</a> page.
+            </>
+          ) : isMonthlyIso ? (
+            <>
+              Monthly ISOs are replaced each month, so older links stop working.
+              <br />
+              Check our <a href="/download-windows-office">download index</a> for the latest version.
             </>
           ) : (
             <>
-              Please verify the link or check our{' '}
+              Please check the URL or browse our{' '}
               <a href="/download-windows-office">download index</a>.
             </>
           )}
@@ -210,19 +221,29 @@ export default function DriveLinkGenerator() {
 
           {(fileDetails?.bytes || fileDetails?.sha256) && (
             <div className={styles.metaBox}>
-              {fileDetails.bytes && (
-                <div>
-                  <strong className={styles.metaLabel}>File Size: </strong>
-                  <span>{formattedSize}</span>{' '}
-                  <span className={styles.metaBytes}>({fileDetails.bytes.toLocaleString()} bytes)</span>
-                </div>
-              )}
-              {fileDetails.sha256 && (
-                <div className={styles.sha256Wrapper}>
-                  <strong className={styles.metaLabel}>SHA-256: </strong>
-                  <code className={styles.sha256Code}>{fileDetails.sha256}</code>
-                </div>
-              )}
+              <div className={styles.metaTable}>
+                {fileDetails.bytes && (
+                  <div className={styles.metaGridRow}>
+                    <span className={styles.metaLabel}>File Size</span>
+                    <span className={styles.metaColon}>:</span>
+                    <span className={styles.metaValueWrap}>
+                      <span className={styles.metaValue}>{formattedSize}</span>{' '}
+                      <span className={styles.metaBytes}>
+                        ({fileDetails.bytes.toLocaleString()} bytes)
+                      </span>
+                    </span>
+                  </div>
+                )}
+                {fileDetails.sha256 && (
+                  <div className={styles.metaGridRow}>
+                    <span className={styles.metaLabel}>SHA-256</span>
+                    <span className={styles.metaColon}>:</span>
+                    <span className={styles.metaValueWrap}>
+                      <code className={styles.metaCode}>{fileDetails.sha256}</code>
+                    </span>
+                  </div>
+                )}
+              </div>
             </div>
           )}
 
