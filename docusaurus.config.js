@@ -127,7 +127,7 @@ const config = {
             type: 'docSidebar',
             sidebarId: 'downloadwindowsofficeSidebar',
             position: 'left',
-            label: 'Download Windows / Office',
+            label: 'Windows / Office Library',
           },
           {
             type: 'docSidebar',
@@ -181,7 +181,7 @@ const config = {
                 to: '/pkeymaster',
               },
               {
-                label: 'Download Windows / Office',
+                label: 'Windows / Office Library',
                 to: '/download-windows-office',
               },
               {

@@ -13,7 +13,7 @@ const cards = [
     to: '/pkeymaster',
   },
   {
-    title: 'Download Windows / Office',
+    title: 'Windows / Office Library',
     description:
       'Direct archival links for Windows, Windows Server, and Office ISO and ESD installation media.',
     to: '/download-windows-office',
