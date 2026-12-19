@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import useIsBrowser from '@docusaurus/useIsBrowser';
 import { useLocation } from '@docusaurus/router';
+import { useColorMode } from '@docusaurus/theme-common';
 import styles from './styles.module.css';
 
 /* ── Icon helpers ─────────────────────────────────────────────────────────── */
@@ -74,25 +75,66 @@ function formatBytes(bytes) {
 }
 
 const MONTHLY_ISO_RE = /[_-]updated[_-](?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[_-]\d{4}(?:[_.-]|$)/i;
+const TURNSTILE_SITE_KEY = '0x4AAAAAAG4INEki3F4u3vWn';
+const TURNSTILE_SCRIPT_SRC = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+
+let turnstilePromise = null;
+
+function loadTurnstile() {
+  if (window.turnstile) return Promise.resolve(window.turnstile);
+  if (!turnstilePromise) {
+    turnstilePromise = new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = TURNSTILE_SCRIPT_SRC;
+      script.async = true;
+      script.onload = () => {
+        if (window.turnstile) {
+          resolve(window.turnstile);
+        } else {
+          script.remove();
+          turnstilePromise = null;
+          reject();
+        }
+      };
+      script.onerror = () => {
+        script.remove();
+        turnstilePromise = null;
+        reject();
+      };
+      document.head.appendChild(script);
+    });
+  }
+  return turnstilePromise;
+}
 
 /* ── Component ────────────────────────────────────────────────────────────── */
 
 export default function DriveLinkGenerator() {
   const isBrowser = useIsBrowser();
   const { search } = useLocation();
+  const { colorMode } = useColorMode();
+  const turnstileRef = useRef(null);
+
   const [outputUrl, setOutputUrl] = useState('');
   const [filename, setFilename] = useState('');
   const [fileDetails, setFileDetails] = useState(null);
   const [isChecking, setIsChecking] = useState(true);
   const [error, setError] = useState('');
   const [isConnectionError, setIsConnectionError] = useState(false);
+  const [isVerified, setIsVerified] = useState(false);
 
+  // Extract filename from URL query and reset state on navigation
   useEffect(() => {
     if (!isBrowser) return;
 
     const rawQuery = search.startsWith('?') ? search.slice(1) : search;
-    const filenameRaw = rawQuery.split(/[&=?#;]/)[0];
-    const extractedFilename = decodeURIComponent(filenameRaw);
+    const rawFilename = rawQuery.split(/[&=?#;]/)[0];
+    let extractedFilename = rawFilename;
+    try {
+      extractedFilename = decodeURIComponent(rawFilename);
+    } catch {
+      // keep raw value if percent-encoding is malformed
+    }
 
     if (!extractedFilename) {
       window.location.replace('/download-windows-office');
@@ -100,6 +142,53 @@ export default function DriveLinkGenerator() {
     }
 
     setFilename(extractedFilename);
+    setOutputUrl('');
+    setFileDetails(null);
+    setError('');
+    setIsConnectionError(false);
+    setIsChecking(true);
+    setIsVerified(false);
+  }, [isBrowser, search]);
+
+  // Render Turnstile (Managed) before requesting the download link
+  useEffect(() => {
+    if (!isBrowser || !filename || isVerified || error) return;
+
+    let cancelled = false;
+    let widgetId = null;
+
+    loadTurnstile()
+      .then((turnstile) => {
+        if (cancelled || !turnstileRef.current) return;
+        widgetId = turnstile.render(turnstileRef.current, {
+          sitekey: TURNSTILE_SITE_KEY,
+          action: 'drive_download',
+          theme: colorMode === 'dark' ? 'dark' : 'light',
+          callback: () => {
+            if (!cancelled) setIsVerified(true);
+          },
+        });
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setError('Failed to load verification.');
+          setIsConnectionError(true);
+          setIsChecking(false);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+      if (widgetId !== null && window.turnstile) {
+        window.turnstile.remove(widgetId);
+      }
+    };
+  }, [isBrowser, filename, isVerified, error, colorMode]);
+
+  // Fetch download link after Turnstile passes
+  useEffect(() => {
+    if (!isBrowser || !filename || !isVerified) return;
+
     setIsChecking(true);
     setError('');
     setIsConnectionError(false);
@@ -109,7 +198,7 @@ export default function DriveLinkGenerator() {
     const fetchLink = async () => {
       try {
         const response = await fetch(
-          `https://ntriver.org/api/drive/generate-link?filename=${encodeURIComponent(extractedFilename)}`,
+          `https://ntriver.org/api/drive/generate-link?filename=${encodeURIComponent(filename)}`,
           {
             method: 'PUT',
             signal: controller.signal,
@@ -136,8 +225,7 @@ export default function DriveLinkGenerator() {
         }
 
         setOutputUrl(data.url);
-        if (data.filename) setFilename(data.filename);
-        setFileDetails({ sha256: data.sha256, bytes: data.bytes });
+        setFileDetails({ filename: data.filename, sha256: data.sha256, bytes: data.bytes });
       } catch (err) {
         if (err.name !== 'AbortError') {
           console.error('Error generating link:', err);
@@ -145,17 +233,40 @@ export default function DriveLinkGenerator() {
           setIsConnectionError(true);
         }
       } finally {
-        setIsChecking(false);
+        if (!controller.signal.aborted) {
+          setIsChecking(false);
+        }
       }
     };
 
     fetchLink();
 
     return () => controller.abort();
-  }, [isBrowser, search]);
+  }, [isBrowser, filename, isVerified]);
+
+  /* ── SSR / Initial ── */
+  if (!isBrowser) {
+    return (
+      <div className={styles.loadingBox}>
+        <SpinnerIcon />
+        <span>Loading...</span>
+      </div>
+    );
+  }
+
+  /* ── Turnstile ── */
+  if (!isVerified && !error) {
+    return (
+      <div className={styles.container}>
+        <div className={styles.card}>
+          <div ref={turnstileRef} />
+        </div>
+      </div>
+    );
+  }
 
   /* ── Loading ── */
-  if (!isBrowser || isChecking) {
+  if (isChecking) {
     return (
       <div className={styles.loadingBox}>
         <SpinnerIcon />
@@ -215,7 +326,7 @@ export default function DriveLinkGenerator() {
           <div className={styles.fileHeader}>
             <FileIcon />
             <div className={styles.fileNameWrapper}>
-              <div className={styles.fileName}>{filename}</div>
+              <div className={styles.fileName}>{fileDetails?.filename || filename}</div>
             </div>
           </div>
 
